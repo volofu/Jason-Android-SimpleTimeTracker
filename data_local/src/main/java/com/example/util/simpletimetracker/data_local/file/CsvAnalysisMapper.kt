@@ -54,34 +54,34 @@ class CsvAnalysisMapper @Inject constructor() {
     ): List<List<String>> {
         val result = mutableListOf<List<String>>()
 
-        result += emptyList()
-        result += listOf(MARKER_SETTINGS, "setting", "value")
-        result += listOf(MARKER_SETTINGS, "focus seconds", seconds(settings.focusTimeMs))
-        result += listOf(MARKER_SETTINGS, "break seconds", seconds(settings.breakTimeMs))
-        result += listOf(MARKER_SETTINGS, "long break seconds", seconds(settings.longBreakTimeMs))
-        result += listOf(MARKER_SETTINGS, "periods until long break", settings.periodsUntilLongBreak.toString())
+        result.add(emptyList())
+        result.add(listOf(MARKER_SETTINGS, "setting", "value"))
+        result.add(listOf(MARKER_SETTINGS, "focus seconds", seconds(settings.focusTimeMs)))
+        result.add(listOf(MARKER_SETTINGS, "break seconds", seconds(settings.breakTimeMs)))
+        result.add(listOf(MARKER_SETTINGS, "long break seconds", seconds(settings.longBreakTimeMs)))
+        result.add(listOf(MARKER_SETTINGS, "periods until long break", settings.periodsUntilLongBreak.toString()))
 
-        result += emptyList()
-        result += listOf(MARKER_WORK_HOURS, "day", "start", "end")
+        result.add(emptyList())
+        result.add(listOf(MARKER_WORK_HOURS, "day", "start", "end"))
         WORK_HOURS_DAYS.forEach { day ->
             val window = schedule.get(day)
-            result += listOf(
+            result.add(listOf(
                 MARKER_WORK_HOURS,
                 day.name.lowercase(),
                 formatMinute(window.startMinute),
                 formatMinute(window.endMinute),
-            )
+            ))
         }
 
-        result += emptyList()
-        result += listOf(MARKER_WORK_DEFINITION, "kind", "name")
-        workCategoryNames.forEach { result += listOf(MARKER_WORK_DEFINITION, "category", it) }
-        workActivityNames.forEach { result += listOf(MARKER_WORK_DEFINITION, "activity", it) }
+        result.add(emptyList())
+        result.add(listOf(MARKER_WORK_DEFINITION, "kind", "name"))
+        workCategoryNames.forEach { result.add(listOf(MARKER_WORK_DEFINITION, "category", it)) }
+        workActivityNames.forEach { result.add(listOf(MARKER_WORK_DEFINITION, "activity", it)) }
 
-        result += emptyList()
-        result += listOf(MARKER_CYCLE, "cycle", "actual seconds", "planned seconds", "completed", "time ended")
+        result.add(emptyList())
+        result.add(listOf(MARKER_CYCLE, "cycle", "actual seconds", "planned seconds", "completed", "time ended"))
         cycles.sortedBy { it.endMs }.forEach {
-            result += listOf(
+            result.add(listOf(
                 MARKER_CYCLE,
                 when (it.type) {
                     PomodoroCycleType.Focus -> "focus"
@@ -92,7 +92,7 @@ class CsvAnalysisMapper @Inject constructor() {
                 seconds(it.plannedMs),
                 it.isCompleted.toFlag(),
                 formatDateTime(it.endMs),
-            )
+            ))
         }
 
         return result
