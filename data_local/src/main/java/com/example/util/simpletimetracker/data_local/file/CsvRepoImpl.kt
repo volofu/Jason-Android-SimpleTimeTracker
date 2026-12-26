@@ -34,6 +34,10 @@ import com.example.util.simpletimetracker.core.mapper.FileExportDateTimeFormatMa
 import com.example.util.simpletimetracker.core.mapper.RecordTagFullNameMapper
 import com.example.util.simpletimetracker.domain.fileExport.ExportDateTimeFormat
 import com.example.util.simpletimetracker.domain.record.model.RecordBase
+import com.example.util.simpletimetracker.domain.pomodoro.mapper.PomodoroCycleLogMapper
+import com.example.util.simpletimetracker.domain.pomodoro.mapper.PomodoroWorkScheduleMapper
+import com.example.util.simpletimetracker.domain.pomodoro.model.PomodoroCycleSettings
+import com.example.util.simpletimetracker.domain.prefs.repo.PrefsRepo
 
 class CsvRepoImpl @Inject constructor(
     private val contentResolver: ContentResolver,
@@ -45,6 +49,10 @@ class CsvRepoImpl @Inject constructor(
     private val resourceRepo: ResourceRepo,
     private val recordTagFullNameMapper: RecordTagFullNameMapper,
     private val fileExportDateTimeFormatMapper: FileExportDateTimeFormatMapper,
+    private val prefsRepo: PrefsRepo,
+    private val pomodoroCycleLogMapper: PomodoroCycleLogMapper,
+    private val pomodoroWorkScheduleMapper: PomodoroWorkScheduleMapper,
+    private val csvAnalysisMapper: CsvAnalysisMapper,
 ) : CsvRepo {
 
     override suspend fun saveCsvFile(
@@ -73,6 +81,11 @@ class CsvRepoImpl @Inject constructor(
             val typeToCategories = recordTypeCategoryRepo.getAll()
                 .groupBy(RecordTypeCategory::recordTypeId)
                 .mapValues { (_, relations) -> relations.mapNotNull { categories[it.categoryId] } }
+            val workDefinition = CsvAnalysisMapper.WorkDefinition(
+                categoryIds = prefsRepo.pomodoroWorkCategories.mapNotNull(String::toLongOrNull).toSet(),
+                typeIds = prefsRepo.pomodoroWorkActivities.mapNotNull(String::toLongOrNull).toSet(),
+            )
+            val breakCategoryId = prefsRepo.pomodoroBreakCategoryId
 
             // Write data
             val records = if (range != null) {
@@ -90,10 +103,35 @@ class CsvRepoImpl @Inject constructor(
                         categories = typeToCategories[record.typeId].orEmpty(),
                         recordTags = record.tags.mapNotNull { recordTags[it.tagId] },
                         recordTagsData = record.tags,
+                        analysisColumns = csvAnalysisMapper.mapRecordColumns(
+                            typeId = record.typeId,
+                            typeCategories = typeToCategories[record.typeId].orEmpty(),
+                            work = workDefinition,
+                            breakCategoryId = breakCategoryId,
+                        ),
                     )
                         ?.toByteArray(Charsets.UTF_8)
                         ?.let { fileOutputStream?.write(it) }
                 }
+
+            // Pomodoro data and what counts as work, for the analysis of the log.
+            val cycles = pomodoroCycleLogMapper.fromString(prefsRepo.pomodoroCycleLog)
+                .filter { range == null || (it.endMs >= range.timeStarted && it.endMs < range.timeEnded) }
+            csvAnalysisMapper.mapSections(
+                cycles = cycles,
+                settings = PomodoroCycleSettings(
+                    focusTimeMs = prefsRepo.pomodoroFocusTime * 1000L,
+                    breakTimeMs = prefsRepo.pomodoroBreakTime * 1000L,
+                    longBreakTimeMs = prefsRepo.pomodoroLongBreakTime * 1000L,
+                    periodsUntilLongBreak = prefsRepo.pomodoroPeriodsUntilLongBreak,
+                ),
+                schedule = pomodoroWorkScheduleMapper.fromString(prefsRepo.pomodoroWorkSchedule),
+                workCategoryNames = workDefinition.categoryIds.mapNotNull { categories[it]?.name },
+                workActivityNames = workDefinition.typeIds.mapNotNull { recordTypes[it]?.name },
+                formatDateTime = { formatDateTime(dateTimeFormat, it) },
+            ).forEach { row ->
+                fileOutputStream?.write(CsvWriter.writeRow(row).toByteArray(Charsets.UTF_8))
+            }
 
             fileOutputStream?.close()
             fileDescriptor?.close()
@@ -194,6 +232,7 @@ class CsvRepoImpl @Inject constructor(
         categories: List<Category>,
         recordTags: List<RecordTag>,
         recordTagsData: List<RecordBase.Tag>,
+        analysisColumns: List<String>,
     ): String? {
         return if (recordType != null) {
             CsvWriter.writeRow(
@@ -209,7 +248,7 @@ class CsvRepoImpl @Inject constructor(
                     ),
                     formatDuration(record.duration),
                     formatDurationMinutes(record.duration),
-                ),
+                ) + analysisColumns,
             )
         } else {
             null
@@ -257,6 +296,7 @@ class CsvRepoImpl @Inject constructor(
         private const val IMPORT_COLUMN_COUNT = 4
         private val UTF8_BOM = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte())
         private const val CSV_HEADER =
-            "activity name,time started,time ended,comment,categories,record tags,duration,duration minutes\r\n"
+            "activity name,time started,time ended,comment,categories,record tags,duration,duration minutes," +
+                "work,work group,pomodoro break\r\n"
     }
 }
