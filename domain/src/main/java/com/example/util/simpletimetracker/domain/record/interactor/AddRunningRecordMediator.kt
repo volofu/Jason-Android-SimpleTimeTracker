@@ -16,6 +16,7 @@ import com.example.util.simpletimetracker.domain.record.model.RecordTimerEvent
 import com.example.util.simpletimetracker.domain.record.model.RunningRecord
 import com.example.util.simpletimetracker.domain.recordType.interactor.RecordTypeInteractor
 import com.example.util.simpletimetracker.domain.recordType.model.RecordType
+import com.example.util.simpletimetracker.domain.task.interactor.TaskTimeInteractor
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
@@ -34,6 +35,7 @@ class AddRunningRecordMediator @Inject constructor(
     private val processRulesInteractor: ProcessRulesInteractor,
     private val updateExternalViewsInteractor: UpdateExternalViewsInteractor,
     private val currentTimestampProvider: CurrentTimestampProvider,
+    private val taskTimeInteractor: TaskTimeInteractor,
 ) {
 
     /**
@@ -76,6 +78,8 @@ class AddRunningRecordMediator @Inject constructor(
         checkDefaultDuration: Boolean = true,
         useSelectedTags: Boolean = false,
         requestId: String? = null,
+        // Not available for instant activities and retroactive tracking, they do not have a running timer.
+        taskId: String? = null,
     ) {
         val currentTime = currentTimestampProvider.get()
         val actualTimeStarted = when (timeStarted) {
@@ -131,6 +135,7 @@ class AddRunningRecordMediator @Inject constructor(
             updateNotificationSwitch = updateNotificationSwitch,
             isMultitaskingAllowed = isMultitaskingAllowed,
             emitLifecycleEvent = !retroactiveTrackingMode,
+            taskId = taskId,
         )
         if (retroactiveTrackingMode) {
             addRetroactiveModeInternal(startParams, actualPrevRecords)
@@ -158,6 +163,8 @@ class AddRunningRecordMediator @Inject constructor(
         comment: String,
         tags: List<RecordBase.Tag>,
     ) {
+        val taskId = taskTimeInteractor.getTaskId(prevTypeId)
+        if (prevTypeId != typeId) taskTimeInteractor.onTypeChanged(prevTypeId, typeId)
         addInternal(
             params = StartParams(
                 typeId = typeId,
@@ -169,6 +176,7 @@ class AddRunningRecordMediator @Inject constructor(
                 // Changing the activity keeps the same timer running and must not
                 // trigger activity event reminders for a new timer start.
                 emitLifecycleEvent = false,
+                taskId = taskId,
             ),
             checkDefaultDuration = false,
         )
@@ -224,6 +232,7 @@ class AddRunningRecordMediator @Inject constructor(
             )
 
             runningRecordInteractor.add(data)
+            taskTimeInteractor.onStarted(params.typeId, params.taskId)
             updateExternalViewsInteractor.onRunningRecordAdd(
                 typeId = params.typeId,
                 tagIds = params.tags.map(RecordBase.Tag::tagId),
@@ -362,6 +371,7 @@ class AddRunningRecordMediator @Inject constructor(
         val updateNotificationSwitch: Boolean,
         val isMultitaskingAllowed: Boolean,
         val emitLifecycleEvent: Boolean,
+        val taskId: String?,
     )
 
     sealed interface StartTime {

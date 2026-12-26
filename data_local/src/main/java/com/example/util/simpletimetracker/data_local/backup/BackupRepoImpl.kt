@@ -71,6 +71,8 @@ import com.example.util.simpletimetracker.domain.scheduledReminder.repo.Schedule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import timber.log.Timber
+import com.example.util.simpletimetracker.data_local.task.TaskBackupMapper
+import com.example.util.simpletimetracker.domain.task.repo.TaskRepo
 import java.io.BufferedOutputStream
 import java.io.BufferedReader
 import java.io.FileOutputStream
@@ -118,6 +120,8 @@ class BackupRepoImpl @Inject constructor(
     private val scheduledReminderDataLocalMapper: ScheduledReminderDataLocalMapper,
     private val activityReminderOverrideRepo: ActivityReminderOverrideRepo,
     private val activityReminderOverrideDao: ActivityReminderOverrideDao,
+    private val taskRepo: TaskRepo,
+    private val taskBackupMapper: TaskBackupMapper,
 ) : BackupRepo {
 
     override suspend fun saveBackupFile(
@@ -208,6 +212,14 @@ class BackupRepoImpl @Inject constructor(
             scheduledReminderRepo.getAll().forEach {
                 fileOutputStream.write(it.let(::toBackupString).toByteArray())
             }
+            if (saveRecords) {
+                taskRepo.getAll().forEach {
+                    fileOutputStream.write(taskBackupMapper.toBackupString(it).toByteArray())
+                }
+                taskRepo.getSessions().forEach {
+                    fileOutputStream.write(taskBackupMapper.toBackupString(it).toByteArray())
+                }
+            }
             backupPrefsRepo.saveToBackupString().let {
                 fileOutputStream.write(it.toByteArray())
             }
@@ -284,6 +296,10 @@ class BackupRepoImpl @Inject constructor(
                 scheduledReminders = scheduledReminderRepo::add,
                 activityReminderOverride = activityReminderOverrideDao::insertOverride,
                 activityReminderRule = activityReminderOverrideDao::insertRule,
+                tasks = {
+                    taskBackupMapper.taskFromBackupString(it)?.let { task -> taskRepo.save(task) }
+                    taskBackupMapper.sessionFromBackupString(it)?.let { session -> taskRepo.saveSession(session) }
+                },
             ),
         )
     }
@@ -473,6 +489,10 @@ class BackupRepoImpl @Inject constructor(
                         activityReminderRuleFromBackupString(parts).let {
                             dataHandler.activityReminderRule.invoke(it)
                         }
+                    }
+
+                    TaskBackupMapper.ROW_TASK, TaskBackupMapper.ROW_TASK_SESSION -> {
+                        dataHandler.tasks.invoke(parts)
                     }
 
                     BackupPrefsRepo.PREFS_KEY -> {
@@ -1338,6 +1358,8 @@ class BackupRepoImpl @Inject constructor(
         val scheduledReminders: suspend (ScheduledReminder) -> Unit = {},
         val activityReminderOverride: suspend (ActivityReminderOverrideDBO) -> Unit = {},
         val activityReminderRule: suspend (ActivityReminderRuleDBO) -> Unit = {},
+        // Not a part of partial restore, records have other ids there.
+        val tasks: suspend (List<String>) -> Unit = {},
     )
 
     companion object {

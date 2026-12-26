@@ -27,8 +27,9 @@ Notion button "Start"
 The app talks to the Notion API directly with an internal integration token. There is no server.
 It works from desktop Notion as well, the phone only has to be online.
 
-Without the webhook the app still sees the request, but only on its next sync: when it is opened, and about every
-15 minutes in the background (the Android minimum for periodic work).
+Without the webhook the app still sees the request: within about 15 seconds while the pomodoro screen is opened, and
+about every 15 minutes in the background (the Android minimum for periodic work). Requests older than 20 minutes are
+cleared without being executed.
 
 ## Part A: Notion (UduTech account)
 
@@ -40,23 +41,30 @@ the To-do database, and an internal integration. All of it is tried in a test co
 
 ## Part B: Android app
 
+Built, in the module `features/feature_notion` (client and sync) and `domain/task` (tasks and timer). Checked against
+a fake Notion only, not against the real one yet.
+
 - Storage: `tasks` table (notion page id, title, estimate, activity id, status, last edited) and a link from records
   to a task. Database migration, backup and restore include both.
-- Settings: Notion token (encrypted, excluded from backup), database id, "Sync now", last sync result.
+- Settings: Notion token (encrypted, excluded from backup), database link, "Sync now", last sync result.
 - Network permission. **The app has none today.** Nothing is sent before a token is entered.
 - Client: query only pages edited since the last sync, follow pagination, respect rate limits and `Retry-After`.
 - Outgoing changes go through a queue in the database, so sessions that end offline are sent later. Session `STT id`
   is checked before creating to not have duplicates after a retry.
 - Conflicts: Notion owns the title, estimate, chosen activity and completion. The app owns time and sessions.
   Neither side overwrites what the other one owns.
-- Pomodoro screen: current task under the activity name, tasks among the quick picks, "Create a Notion task" for an
+- Pomodoro screen: current task under the activity name, a list of tasks with search, "Create a Notion task" for an
   activity without one.
 - Desk mode rule stays: if there is an unexplained delay, start from Notion opens the question first.
 - Switching tasks during a pomodoro ends one session and starts another, timer is not reset.
 
+- If more than 5 tracked records disappear at once (data was cleared), sessions in Notion are kept. Otherwise a deleted
+  record deletes its session.
+- Connecting to another To-do database removes the tasks of the previous one from the app, tracked time stays.
+
 ## Part C: MacroDroid (phone)
 
-Webhook trigger, then a broadcast `com.razeeman.util.simpletimetracker.EVENT_SYNC_NOTION` to the app. The webhook URL
+Webhook trigger, then a broadcast `com.razeeman.util.simpletimetracker.ACTION_SYNC_NOTION` to the app. The webhook URL
 works as a password: anyone who has it can ask the app to sync, so it carries no task data and the app reads
 everything from Notion itself.
 

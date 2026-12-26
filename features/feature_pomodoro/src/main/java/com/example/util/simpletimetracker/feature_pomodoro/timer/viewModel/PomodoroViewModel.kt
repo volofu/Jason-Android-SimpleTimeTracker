@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.example.util.simpletimetracker.core.base.BaseViewModel
+import com.example.util.simpletimetracker.core.base.SingleLiveEvent
 import com.example.util.simpletimetracker.core.extension.set
 import com.example.util.simpletimetracker.core.interactor.DeskModeOffInteractor
 import com.example.util.simpletimetracker.core.mapper.TimeMapper
@@ -28,6 +29,10 @@ import com.example.util.simpletimetracker.domain.recordType.interactor.RecordTyp
 import com.example.util.simpletimetracker.domain.pomodoro.interactor.PomodoroRestartCycleInteractor
 import com.example.util.simpletimetracker.domain.prefs.interactor.PrefsInteractor
 import com.example.util.simpletimetracker.domain.pomodoro.interactor.PomodoroStartInteractor
+import com.example.util.simpletimetracker.domain.task.interactor.TaskSyncInteractor
+import com.example.util.simpletimetracker.domain.task.interactor.TaskTimeInteractor
+import com.example.util.simpletimetracker.domain.task.interactor.TaskTimerInteractor
+import com.example.util.simpletimetracker.domain.task.repo.TaskRepo
 import com.example.util.simpletimetracker.feature_pomodoro.R
 import com.example.util.simpletimetracker.feature_pomodoro.timer.interactor.PomodoroInfoInteractor
 import com.example.util.simpletimetracker.feature_pomodoro.timer.mapper.PomodoroViewDataMapper
@@ -74,15 +79,21 @@ class PomodoroViewModel @Inject constructor(
     private val deskModeOffInteractor: DeskModeOffInteractor,
     private val pomodoroBreathingInteractor: PomodoroBreathingInteractor,
     private val timeMapper: TimeMapper,
+    private val taskRepo: TaskRepo,
+    private val taskTimeInteractor: TaskTimeInteractor,
+    private val taskTimerInteractor: TaskTimerInteractor,
+    private val taskSyncInteractor: TaskSyncInteractor,
 ) : BaseViewModel() {
 
     val buttonState: LiveData<PomodoroButtonState> = MutableLiveData()
     val timerState: LiveData<PomodoroTimerState> = MutableLiveData()
     val infoState: LiveData<PomodoroInfoState> = MutableLiveData()
     val statsExpanded: LiveData<Boolean> = MutableLiveData(false)
+    val openTasks: SingleLiveEvent<Unit> = SingleLiveEvent()
 
     private var timerJob: Job? = null
     private var infoJob: Job? = null
+    private var tasksJob: Job? = null
 
     // Not null if an infinite timer is shown instead of pomodoro cycles.
     private var countUp: PomodoroInfo.CountUp? = null
@@ -98,6 +109,7 @@ class PomodoroViewModel @Inject constructor(
     fun onVisible() {
         startUpdate()
         startInfoUpdate()
+        startTasksUpdate()
         // Category for break activities should be available to assign activities to.
         viewModelScope.launch { pomodoroBreakCategoryInteractor.getOrCreate() }
     }
@@ -200,6 +212,7 @@ class PomodoroViewModel @Inject constructor(
                 typeId = runningRecord.id,
                 comment = runningRecord.comment,
                 tags = runningRecord.tags,
+                taskId = taskTimeInteractor.getTaskId(runningRecord.id),
             )
             removeRunningRecordMediator.removeWithRecordAdd(
                 runningRecord = runningRecord,
@@ -235,6 +248,15 @@ class PomodoroViewModel @Inject constructor(
                 deskModeInteractor.switchActivity(typeId)
                 updateState()
             }
+            tag.startsWith(TASK_ACTIVITY_SELECTION_TAG) -> {
+                val taskId = tag.removePrefix(TASK_ACTIVITY_SELECTION_TAG)
+                taskTimerInteractor.setType(taskId, typeId)
+                startTask(taskId)
+            }
+            tag.startsWith(TASK_DELAY_REASON_SELECTION_TAG) -> {
+                deskModeInteractor.saveDelay(typeId)
+                startTask(tag.removePrefix(TASK_DELAY_REASON_SELECTION_TAG))
+            }
             tag.startsWith(DELAY_REASON_SELECTION_TAG) -> {
                 val focusTypeId = tag.removePrefix(DELAY_REASON_SELECTION_TAG).toLongOrNull()
                     ?: return@launch
@@ -242,6 +264,16 @@ class PomodoroViewModel @Inject constructor(
                 startFocus(focusTypeId)
             }
         }
+    }
+
+    fun onTaskClicked() {
+        openTasks.set(Unit)
+    }
+
+    fun onTaskSelected(taskId: String) = viewModelScope.launch {
+        // Same as for the other dialogs.
+        delay(DIALOG_CLOSE_MS)
+        startTask(taskId)
     }
 
     fun onPositiveClick(tag: String?) {
@@ -318,6 +350,7 @@ class PomodoroViewModel @Inject constructor(
                 typeId = target.typeId,
                 tags = target.tags,
                 comment = target.comment,
+                taskId = target.taskId,
             )
         }
         pomodoroResumeTargetInteractor.clear()
@@ -336,15 +369,38 @@ class PomodoroViewModel @Inject constructor(
 
     // It should be known what the delay was spent on, otherwise pomodoro is not started.
     private suspend fun startFocus(typeId: Long) {
-        if (!deskModeInteractor.startFocus(typeId)) showDelayReasonSelection(typeId)
+        if (!deskModeInteractor.startFocus(typeId)) showDelayReasonSelection(DELAY_REASON_SELECTION_TAG + typeId)
         updateState()
     }
 
-    private suspend fun showDelayReasonSelection(focusTypeId: Long) {
+    private suspend fun startPendingTask() {
+        taskTimerInteractor.takePending()?.let { startTask(it) }
+    }
+
+    private suspend fun startTask(taskId: String) {
+        when (taskTimerInteractor.start(taskId)) {
+            is TaskTimerInteractor.StartResult.NeedsActivity -> {
+                val title = taskRepo.get(taskId)?.title.orEmpty()
+                showActivitySelection(
+                    tag = TASK_ACTIVITY_SELECTION_TAG + taskId,
+                    title = resourceRepo.getString(R.string.notion_task_activity_title, title),
+                    subtitle = resourceRepo.getString(R.string.notion_task_activity_subtitle),
+                )
+            }
+            is TaskTimerInteractor.StartResult.NeedsDelayReason ->
+                showDelayReasonSelection(TASK_DELAY_REASON_SELECTION_TAG + taskId)
+            is TaskTimerInteractor.StartResult.Started,
+            is TaskTimerInteractor.StartResult.NotFound,
+            -> Unit
+        }
+        updateState()
+    }
+
+    private suspend fun showDelayReasonSelection(tag: String) {
         val delay = deskModeInteractor.getDelay() ?: return
         val duration = timeMapper.formatDuration(TimeUnit.MILLISECONDS.toSeconds(delay.durationMs))
         showActivitySelection(
-            tag = DELAY_REASON_SELECTION_TAG + focusTypeId,
+            tag = tag,
             title = resourceRepo.getString(R.string.desk_mode_delay_reason_title, duration),
             subtitle = resourceRepo.getString(R.string.desk_mode_delay_reason_subtitle),
         )
@@ -485,6 +541,7 @@ class PomodoroViewModel @Inject constructor(
                     typeId = runningRecord.id,
                     comment = runningRecord.comment,
                     tags = runningRecord.tags,
+                    taskId = taskTimeInteractor.getTaskId(runningRecord.id),
                 )
             }
             removeRunningRecordMediator.removeWithRecordAdd(
@@ -516,6 +573,7 @@ class PomodoroViewModel @Inject constructor(
             typeId = target.typeId,
             tags = target.tags,
             comment = target.comment,
+            taskId = target.taskId,
         )
         pomodoroResumeTargetInteractor.clear()
     }
@@ -538,6 +596,21 @@ class PomodoroViewModel @Inject constructor(
     private fun stopUpdate() {
         timerJob?.cancel()
         infoJob?.cancel()
+        tasksJob?.cancel()
+    }
+
+    // Tasks can be started from Notion, while this screen is opened it should happen soon.
+    private fun startTasksUpdate() {
+        tasksJob?.cancel()
+        tasksJob = viewModelScope.launch {
+            while (isActive) {
+                // Was requested while the app was closed, no need to wait for the network.
+                startPendingTask()
+                taskSyncInteractor.pull()
+                startPendingTask()
+                delay(TASKS_UPDATE_MS)
+            }
+        }
     }
 
     private suspend fun updateState() {
@@ -599,6 +672,7 @@ class PomodoroViewModel @Inject constructor(
     companion object {
         private const val TIMER_UPDATE_MS = 250L
         private const val INFO_UPDATE_MS = 1000L
+        private const val TASKS_UPDATE_MS = 15_000L
         private const val DIALOG_CLOSE_MS = 300L
         private const val BREATHING_PROMPT_PERIOD_MS = 60_000L
         private const val DESK_MODE_OWNER = "POMODORO"
@@ -606,6 +680,8 @@ class PomodoroViewModel @Inject constructor(
         private const val FOCUS_ACTIVITY_SELECTION_TAG = "POMODORO_FOCUS_ACTIVITY_SELECTION_TAG"
         private const val SWITCH_ACTIVITY_SELECTION_TAG = "POMODORO_SWITCH_ACTIVITY_SELECTION_TAG"
         private const val DELAY_REASON_SELECTION_TAG = "POMODORO_DELAY_REASON_SELECTION_TAG_"
+        private const val TASK_ACTIVITY_SELECTION_TAG = "POMODORO_TASK_ACTIVITY_SELECTION_TAG_"
+        private const val TASK_DELAY_REASON_SELECTION_TAG = "POMODORO_TASK_DELAY_REASON_SELECTION_TAG_"
         private const val BREAK_ACTIVITY_SELECTION_TAG = "POMODORO_BREAK_ACTIVITY_SELECTION_TAG"
         private const val PAUSE_ACTIVITY_SELECTION_TAG = "POMODORO_PAUSE_ACTIVITY_SELECTION_TAG"
     }

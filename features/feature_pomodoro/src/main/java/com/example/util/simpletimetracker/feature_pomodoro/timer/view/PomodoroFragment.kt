@@ -26,6 +26,7 @@ import com.example.util.simpletimetracker.feature_pomodoro.timer.model.PomodoroI
 import com.example.util.simpletimetracker.feature_pomodoro.timer.model.PomodoroTimerState
 import com.example.util.simpletimetracker.feature_pomodoro.timer.viewModel.PomodoroViewModel
 import com.example.util.simpletimetracker.feature_pomodoro.R
+import com.example.util.simpletimetracker.feature_pomodoro.tasks.TaskSelectionDialogFragment
 import com.example.util.simpletimetracker.feature_views.extension.getThemedAttr
 import com.example.util.simpletimetracker.feature_views.extension.setOnClick
 import com.example.util.simpletimetracker.feature_views.extension.visible
@@ -64,6 +65,13 @@ class PomodoroFragment :
         quickPicks = null
         stats = null
         pauseBackgroundApplied = false
+
+        childFragmentManager.setFragmentResultListener(
+            TaskSelectionDialogFragment.RESULT_KEY,
+            viewLifecycleOwner,
+        ) { _, result ->
+            result.getString(TaskSelectionDialogFragment.RESULT_TASK_ID)?.let(viewModel::onTaskSelected)
+        }
     }
 
     override fun initUx() = with(binding) {
@@ -76,12 +84,14 @@ class PomodoroFragment :
         btnPomodoroEditEntry.setOnClick(viewModel::onEditEntryClicked)
         btnPomodoroExpand.setOnClick(viewModel::onExpandClicked)
         btnPomodoroSwitchActivity.setOnClick(viewModel::onSwitchActivityClicked)
+        btnPomodoroTask.setOnClick(viewModel::onTaskClicked)
     }
 
     override fun initViewModel() = with(viewModel) {
         buttonState.observe(::setButtonState)
         timerState.observe(::setTimerState)
         infoState.observe(::setInfoState)
+        openTasks.observe { TaskSelectionDialogFragment.show(childFragmentManager) }
         statsExpanded.observe { expanded -> stats?.let { bindStats(it.first, expanded) } }
     }
 
@@ -123,6 +133,8 @@ class PomodoroFragment :
         tvPomodoroActivityName.text = state.activityName
         tvPomodoroComment.text = state.comment
         tvPomodoroComment.alpha = if (state.isCommentPlaceholder) 0.7f else 1f
+        btnPomodoroTask.text = state.task
+        btnPomodoroTask.visible = state.task.isNotEmpty()
         tvPomodoroPausedTask.text = state.pausedActivity
         tvPomodoroPausedTask.visible = state.pausedActivity.isNotEmpty()
         tvPomodoroPausedComment.text = state.pausedComment

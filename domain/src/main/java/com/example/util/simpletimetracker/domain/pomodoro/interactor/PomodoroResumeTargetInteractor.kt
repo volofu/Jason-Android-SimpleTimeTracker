@@ -16,9 +16,11 @@ class PomodoroResumeTargetInteractor @Inject constructor(
         typeId: Long,
         comment: String,
         tags: List<RecordBase.Tag>,
+        taskId: String?,
     ) {
         prefsInteractor.setPomodoroResumeTypeId(typeId)
         prefsInteractor.setPomodoroResumeComment(comment)
+        prefsInteractor.setPomodoroResumeTaskId(taskId.orEmpty())
         prefsInteractor.setPomodoroResumeTags(
             tags.joinToString(TAG_DELIMITER) { "${it.tagId}$VALUE_DELIMITER${it.numericValue ?: ""}" },
         )
@@ -38,6 +40,7 @@ class PomodoroResumeTargetInteractor @Inject constructor(
             typeId = typeId,
             comment = prefsInteractor.getPomodoroResumeComment(),
             tags = tags,
+            taskId = prefsInteractor.getPomodoroResumeTaskId().takeIf { it.isNotEmpty() },
         )
     }
 
@@ -49,6 +52,7 @@ class PomodoroResumeTargetInteractor @Inject constructor(
         val typeId: Long,
         val comment: String,
         val tags: List<RecordBase.Tag>,
+        val taskId: String?,
     )
 
     companion object {

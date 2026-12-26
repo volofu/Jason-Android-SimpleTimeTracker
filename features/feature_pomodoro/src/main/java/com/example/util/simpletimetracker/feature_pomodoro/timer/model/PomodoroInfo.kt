@@ -20,6 +20,10 @@ data class PomodoroInfo(
     val activity: Activity?,
     // Activity that is paused and will be resumed by play.
     val pausedActivity: Activity?,
+    // Task that the running activity belongs to.
+    val taskTitle: String?,
+    // There is a connected task database.
+    val isTasksAvailable: Boolean,
     // Null if pomodoro is not started.
     val entry: PomodoroEntryTimeMapper.Result?,
     // Not null if the screen shows an infinite timer instead of pomodoro cycles.

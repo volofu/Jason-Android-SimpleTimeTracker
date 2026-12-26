@@ -58,6 +58,8 @@ import com.example.util.simpletimetracker.domain.recordTag.repo.RecordShortcutTo
 import com.example.util.simpletimetracker.domain.recordsFilter.repo.FavouriteRecordsFilterRepo
 import com.example.util.simpletimetracker.domain.sharing.SharingRepo
 import com.example.util.simpletimetracker.domain.scheduledReminder.repo.ScheduledReminderRepo
+import com.example.util.simpletimetracker.data_local.task.TaskRepoImpl
+import com.example.util.simpletimetracker.domain.task.repo.TaskRepo
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -183,4 +185,8 @@ interface DataLocalModuleBinds {
     @Binds
     @Singleton
     fun bindActivityReminderOverrideRepo(impl: ActivityReminderOverrideRepoImpl): ActivityReminderOverrideRepo
+
+    @Binds
+    @Singleton
+    fun bindTaskRepo(impl: TaskRepoImpl): TaskRepo
 }

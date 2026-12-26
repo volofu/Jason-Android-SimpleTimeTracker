@@ -7,6 +7,7 @@ import com.example.util.simpletimetracker.domain.notifications.interactor.Update
 import com.example.util.simpletimetracker.domain.record.model.RecordBase
 import com.example.util.simpletimetracker.domain.record.model.RecordTimerEvent
 import com.example.util.simpletimetracker.domain.record.model.RunningRecord
+import com.example.util.simpletimetracker.domain.task.interactor.TaskTimeInteractor
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -22,6 +23,7 @@ class RemoveRunningRecordMediator @Inject constructor(
     private val activityStartedStoppedBroadcastInteractor: ActivityStartedStoppedBroadcastInteractor,
     private val pomodoroStopInteractor: PomodoroStopInteractor,
     private val updateExternalViewsInteractor: UpdateExternalViewsInteractor,
+    private val taskTimeInteractor: TaskTimeInteractor,
 ) {
 
     private val mutex = Mutex()
@@ -45,13 +47,20 @@ class RemoveRunningRecordMediator @Inject constructor(
             .toSeconds(recordTimeEnded - runningRecord.timeStarted)
 
         val recordWasSaved = duration > durationToIgnore || durationToIgnore == 0L
-        if (recordWasSaved) {
+        val recordId = if (recordWasSaved) {
             // No need to update widgets and notification because it will be done in running record remove.
             recordInteractor.addFromRunning(
                 runningRecord = runningRecord,
                 timeEnded = recordTimeEnded,
             )
+        } else {
+            null
         }
+        taskTimeInteractor.onStopped(
+            runningRecord = runningRecord,
+            recordId = recordId,
+            timeEnded = recordTimeEnded,
+        )
         activityStartedStoppedBroadcastInteractor.onActivityStopped(
             typeId = runningRecord.id,
             tagIds = runningRecord.tags.map(RecordBase.Tag::tagId),

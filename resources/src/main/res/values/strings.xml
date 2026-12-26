@@ -753,6 +753,41 @@ Example:<br/>
     <string name="desk_mode_off_activity_dialog_hint">Starts automatically every time Desk mode is turned off. Can be changed in the pomodoro settings.</string>
     <string name="desk_mode_off_activity_none">None</string>
 
+    <!-- Notion -->
+    <string name="notion_title" translatable="false">Notion</string>
+    <string name="notion_settings_hint">Start and track tasks from a Notion database</string>
+    <string name="notion_settings_not_connected">Not connected</string>
+    <string name="notion_settings_connected">Connected</string>
+    <string name="notion_settings_explanation">After connecting, task names, names of your activities, timer status and time tracked on tasks are exchanged with Notion. Nothing else is sent.</string>
+    <string name="notion_settings_token">Integration token</string>
+    <string name="notion_settings_token_saved">Integration token (saved)</string>
+    <string name="notion_settings_link">Link to the To-do database</string>
+    <string name="notion_settings_connect">Connect</string>
+    <string name="notion_settings_reconnect">Save and reconnect</string>
+    <string name="notion_settings_sync">Sync now</string>
+    <string name="notion_settings_disconnect">Disconnect</string>
+    <string name="notion_settings_in_progress">Please wait…</string>
+    <string name="notion_settings_status">Connected to %1$s. Last sync: %2$s</string>
+    <string name="notion_settings_never">never</string>
+    <string name="notion_settings_long_type">Activity for tasks over 25 min</string>
+    <string name="notion_settings_short_type">Activity for tasks up to 25 min</string>
+    <string name="notion_task_choose">Choose a Notion task</string>
+    <string name="notion_task_current">Task: %1$s</string>
+    <string name="notion_task_search">Search or name a new task</string>
+    <string name="notion_task_create">Create \"%1$s\" for %2$s</string>
+    <string name="notion_task_empty">No tasks found</string>
+    <string name="notion_task_no_activity">No estimate, activity will be asked</string>
+    <string name="notion_task_activity_title">Activity for \"%1$s\"</string>
+    <string name="notion_task_activity_subtitle">This task has no estimate. Your choice is saved in Notion.</string>
+    <string name="notion_pending_title">Start \"%1$s\"?</string>
+    <string name="notion_pending_text">Tap to say what the delay was spent on</string>
+    <string name="notion_error_offline">No connection to Notion</string>
+    <string name="notion_error_token">Notion did not accept the token. Enter it again.</string>
+    <string name="notion_error_access">Not found in Notion. Check the link, and that the integration is connected to the To-do, STT Activities and STT Sessions databases.</string>
+    <string name="notion_error_link">This is not a link to a Notion database</string>
+    <string name="notion_error_missing">Properties are missing in Notion. %1$s</string>
+    <string name="notion_error_other">Notion error: %1$s</string>
+
     <!--  Retroactive tracking mode  -->
     <string name="retroactive_tracking_mode_hint">Select what you have been doing</string>
 

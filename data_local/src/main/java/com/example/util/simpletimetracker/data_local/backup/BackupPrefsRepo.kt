@@ -105,6 +105,8 @@ import com.example.util.simpletimetracker.data_local.prefs.PrefsRepoImpl.Compani
 import com.example.util.simpletimetracker.data_local.prefs.PrefsRepoImpl.Companion.KEY_POMODORO_BREAK_CATEGORY_ID
 import com.example.util.simpletimetracker.data_local.prefs.PrefsRepoImpl.Companion.KEY_DESK_MODE_OFF_TYPE_ID
 import com.example.util.simpletimetracker.data_local.prefs.PrefsRepoImpl.Companion.KEY_DESK_MODE_OFF_TYPE_CHOSEN
+import com.example.util.simpletimetracker.data_local.prefs.PrefsRepoImpl.Companion.KEY_TASK_LONG_TYPE_ID
+import com.example.util.simpletimetracker.data_local.prefs.PrefsRepoImpl.Companion.KEY_TASK_SHORT_TYPE_ID
 import com.example.util.simpletimetracker.data_local.prefs.PrefsRepoImpl.Companion.KEY_POMODORO_BREATHING_ENABLED
 import com.example.util.simpletimetracker.data_local.prefs.PrefsRepoImpl.Companion.KEY_POMODORO_COUNT_UP_DURING_WORK_HOURS
 import com.example.util.simpletimetracker.data_local.prefs.PrefsRepoImpl.Companion.KEY_POMODORO_PIE_INCLUDE_UNUTILIZED
@@ -231,6 +233,8 @@ class BackupPrefsRepo @Inject constructor(
             PrefsProcessor(KEY_POMODORO_COUNT_UP_DURING_WORK_HOURS, ::pomodoroCountUpDuringWorkHours),
             PrefsProcessor(KEY_DESK_MODE_OFF_TYPE_ID, ::deskModeOffTypeId),
             PrefsProcessor(KEY_DESK_MODE_OFF_TYPE_CHOSEN, ::deskModeOffTypeChosen),
+            PrefsProcessor(KEY_TASK_LONG_TYPE_ID, ::taskLongTypeId),
+            PrefsProcessor(KEY_TASK_SHORT_TYPE_ID, ::taskShortTypeId),
             PrefsProcessor(KEY_POMODORO_BREATHING_ENABLED, ::pomodoroBreathingEnabled),
             PrefsProcessor(KEY_POMODORO_BREAK_CATEGORY_ID, ::pomodoroBreakCategoryId),
             PrefsProcessor(KEY_SHOW_GOALS_SEPARATELY, ::showGoalsSeparately),

@@ -172,11 +172,18 @@ class PomodoroViewDataMapper @Inject constructor(
             resourceRepo.getString(R.string.pomodoro_info_paused_comment, pausedComment)
         }.orEmpty()
 
+        val task = when {
+            info.taskTitle != null -> resourceRepo.getString(R.string.notion_task_current, info.taskTitle)
+            info.isTasksAvailable -> resourceRepo.getString(R.string.notion_task_choose)
+            else -> ""
+        }
+
         return PomodoroInfoState(
             isDeskMode = info.isDeskMode,
             activityName = typeName,
             comment = comment,
             isCommentPlaceholder = !hasComment,
+            task = task,
             pausedActivity = pausedActivity,
             pausedComment = pausedComment,
             entryTimes = entryTimes,

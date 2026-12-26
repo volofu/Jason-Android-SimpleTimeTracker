@@ -7,6 +7,8 @@ const val SHORTCUT_NAVIGATION_STATISTICS = "statisticsTab"
 const val SHORTCUT_NAVIGATION_SETTINGS = "settingsTab"
 
 // Same values written in manifest.
+// Also in the manifest of the notion feature.
+const val ACTION_EXTERNAL_SYNC_NOTION = "com.razeeman.util.simpletimetracker.ACTION_SYNC_NOTION"
 const val ACTION_EXTERNAL_START_ACTIVITY = "com.razeeman.util.simpletimetracker.ACTION_START_ACTIVITY"
 const val ACTION_EXTERNAL_STOP_ACTIVITY = "com.razeeman.util.simpletimetracker.ACTION_STOP_ACTIVITY"
 const val ACTION_EXTERNAL_STOP_ALL_ACTIVITIES = "com.razeeman.util.simpletimetracker.ACTION_STOP_ALL_ACTIVITIES"

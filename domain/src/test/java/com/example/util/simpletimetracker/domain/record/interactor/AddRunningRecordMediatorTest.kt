@@ -76,6 +76,7 @@ class AddRunningRecordMediatorTest {
         processRulesInteractor = processRulesInteractor,
         updateExternalViewsInteractor = updateExternalViewsInteractor,
         currentTimestampProvider = currentTimestampProvider,
+        taskTimeInteractor = mock(),
     ).let(::spy)
 
     private val currentTime = TimeUnit.HOURS.toMillis(1)
@@ -174,6 +175,7 @@ class AddRunningRecordMediatorTest {
             checkDefaultDuration = eq(true),
             useSelectedTags = eq(false),
             requestId = anyOrNull(),
+            taskId = anyOrNull(),
         )
     }
 
@@ -213,6 +215,7 @@ class AddRunningRecordMediatorTest {
             checkDefaultDuration = any(),
             useSelectedTags = any(),
             requestId = anyOrNull(),
+            taskId = anyOrNull(),
         )
     }
 
@@ -260,6 +263,7 @@ class AddRunningRecordMediatorTest {
             checkDefaultDuration = any(),
             useSelectedTags = any(),
             requestId = anyOrNull(),
+            taskId = anyOrNull(),
         )
     }
 
@@ -293,6 +297,7 @@ class AddRunningRecordMediatorTest {
             checkDefaultDuration = eq(true),
             useSelectedTags = eq(false),
             requestId = anyOrNull(),
+            taskId = anyOrNull(),
         )
     }
 

@@ -103,6 +103,7 @@ class DeskModeInteractorTest {
         removeRunningRecordMediator = removeRunning,
         addRecordMediator = addRecordMediator,
         currentTimestampProvider = timestampProvider,
+        taskTimeInteractor = mock(),
     )
 
     @Before
@@ -121,7 +122,7 @@ class DeskModeInteractorTest {
         }
         addRunning.stub {
             onBlocking {
-                startTimer(any(), any(), any(), any(), any(), any(), any(), anyOrNull())
+                startTimer(any(), any(), any(), any(), any(), any(), any(), anyOrNull(), anyOrNull())
             } doAnswer { call ->
                 val typeId = call.getArgument<Long>(0)
                 running.add(RunningRecord(typeId, now, "", emptyList()))
@@ -139,6 +140,17 @@ class DeskModeInteractorTest {
 
         assertTrue(running.isEmpty())
         assertEquals(60_000L, subject.getDelay()?.durationMs)
+    }
+
+    @Test
+    fun sameActivityOnAnotherTaskIsNewEntry(): Unit = runBlocking {
+        running.add(RunningRecord(2, now - 5000, "", emptyList()))
+
+        subject.switchActivity(typeId = 2)
+        assertEquals(now - 5000, running.single().timeStarted)
+
+        subject.switchActivity(typeId = 2, taskId = "task")
+        assertEquals(now, running.single().timeStarted)
     }
 
     @Test

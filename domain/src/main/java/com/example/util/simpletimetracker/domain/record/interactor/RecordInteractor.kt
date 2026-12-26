@@ -77,15 +77,15 @@ class RecordInteractor @Inject constructor(
     suspend fun addFromRunning(
         runningRecord: RunningRecord,
         timeEnded: Long,
-    ) {
-        Record(
+    ): Long {
+        return Record(
             typeId = runningRecord.id,
             timeStarted = runningRecord.timeStarted,
             timeEnded = timeEnded,
             comment = runningRecord.comment,
             tags = runningRecord.tags,
         ).let {
-            add(it)
+            recordRepo.add(it)
         }
     }
 

@@ -48,6 +48,7 @@ class AppDatabaseMigrations {
                 migration_37_38,
                 migration_38_39,
                 migration_39_40,
+                migration_40_41,
             )
 
         private val migration_1_2 = object : Migration(1, 2) {
@@ -511,6 +512,20 @@ class AppDatabaseMigrations {
                 )
                 database.execSQL(
                     "ALTER TABLE recordTypes ADD COLUMN gradient_angle INTEGER",
+                )
+            }
+        }
+
+        private val migration_40_41 = object : Migration(40, 41) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `tasks` (`id` TEXT NOT NULL, `page_id` TEXT, `title` TEXT NOT NULL, `estimate_minutes` REAL, `type_id` INTEGER NOT NULL, `is_done` INTEGER NOT NULL, `last_edited` INTEGER NOT NULL, `pushed_status` INTEGER, `is_dirty` INTEGER NOT NULL, `is_create_attempted` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+                )
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `taskSessions` (`id` TEXT NOT NULL, `task_id` TEXT NOT NULL, `record_id` INTEGER NOT NULL, `type_id` INTEGER NOT NULL, `time_started` INTEGER NOT NULL, `time_ended` INTEGER NOT NULL, `page_id` TEXT, `is_dirty` INTEGER NOT NULL, `is_create_attempted` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+                )
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `taskLinks` (`type_id` INTEGER NOT NULL, `task_id` TEXT NOT NULL, PRIMARY KEY(`type_id`))",
                 )
             }
         }

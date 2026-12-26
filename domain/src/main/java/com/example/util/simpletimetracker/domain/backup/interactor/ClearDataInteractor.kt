@@ -26,6 +26,7 @@ import com.example.util.simpletimetracker.domain.recordType.repo.RecordTypeGoalR
 import com.example.util.simpletimetracker.domain.recordType.repo.RecordTypeRepo
 import com.example.util.simpletimetracker.domain.recordsFilter.repo.FavouriteRecordsFilterRepo
 import com.example.util.simpletimetracker.domain.scheduledReminder.repo.ScheduledReminderRepo
+import com.example.util.simpletimetracker.domain.task.repo.TaskRepo
 import javax.inject.Inject
 
 class ClearDataInteractor @Inject constructor(
@@ -51,6 +52,7 @@ class ClearDataInteractor @Inject constructor(
     private val recordTypeToFavouriteCommentRepo: RecordTypeToFavouriteCommentRepo,
     private val scheduledReminderRepo: ScheduledReminderRepo,
     private val activityReminderOverrideRepo: ActivityReminderOverrideRepo,
+    private val taskRepo: TaskRepo,
     private val notificationActivityInteractor: NotificationActivityInteractor,
     private val notificationGoalTimeInteractor: NotificationGoalTimeInteractor,
     private val notificationGoalRangeEndInteractor: NotificationGoalRangeEndInteractor,
@@ -89,5 +91,6 @@ class ClearDataInteractor @Inject constructor(
         recordTypeToFavouriteCommentRepo.clear()
         scheduledReminderRepo.clear()
         activityReminderOverrideRepo.clear()
+        taskRepo.clear()
     }
 }

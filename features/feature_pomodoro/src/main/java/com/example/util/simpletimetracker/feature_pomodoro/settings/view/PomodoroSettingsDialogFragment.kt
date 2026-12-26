@@ -12,6 +12,7 @@ import com.example.util.simpletimetracker.core.extension.blockContentScroll
 import com.example.util.simpletimetracker.core.extension.setSkipCollapsed
 import com.example.util.simpletimetracker.feature_base_adapter.BaseRecyclerAdapter
 import com.example.util.simpletimetracker.feature_base_adapter.hintBig.createHintBigAdapterDelegate
+import com.example.util.simpletimetracker.feature_pomodoro.notion.NotionSettingsDialogFragment
 import com.example.util.simpletimetracker.feature_pomodoro.settings.viewModel.PomodoroSettingsViewModel
 import com.example.util.simpletimetracker.feature_settings.views.getSettingsAdapterDelegates
 import dagger.hilt.android.AndroidEntryPoint
@@ -49,10 +50,15 @@ class PomodoroSettingsDialogFragment :
     override fun initUi() = with(binding) {
         rvPomodoroSettingsContent.adapter = contentAdapter
         rvPomodoroSettingsContent.itemAnimator = null
+        childFragmentManager.setFragmentResultListener(
+            NotionSettingsDialogFragment.CHANGED_KEY,
+            viewLifecycleOwner,
+        ) { _, _ -> viewModel.onVisible() }
     }
 
     override fun initViewModel() {
         viewModel.content.observe(contentAdapter::replaceAsNew)
+        viewModel.openNotion.observe { NotionSettingsDialogFragment.show(childFragmentManager) }
     }
 
     override fun onResume() {

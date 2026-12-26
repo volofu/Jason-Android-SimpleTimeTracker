@@ -624,6 +624,46 @@ class PrefsInteractor @Inject constructor(
         prefsRepo.deskModeOffTypeChosen = value
     }
 
+    suspend fun getPomodoroResumeTaskId(): String = withContext(Dispatchers.IO) {
+        prefsRepo.pomodoroResumeTaskId
+    }
+
+    suspend fun setPomodoroResumeTaskId(value: String) = withContext(Dispatchers.IO) {
+        prefsRepo.pomodoroResumeTaskId = value
+    }
+
+    suspend fun getTaskLongTypeId(): Long = withContext(Dispatchers.IO) {
+        prefsRepo.taskLongTypeId
+    }
+
+    suspend fun setTaskLongTypeId(value: Long) = withContext(Dispatchers.IO) {
+        prefsRepo.taskLongTypeId = value
+    }
+
+    suspend fun getTaskShortTypeId(): Long = withContext(Dispatchers.IO) {
+        prefsRepo.taskShortTypeId
+    }
+
+    suspend fun setTaskShortTypeId(value: Long) = withContext(Dispatchers.IO) {
+        prefsRepo.taskShortTypeId = value
+    }
+
+    suspend fun getTaskPendingId(): String = withContext(Dispatchers.IO) {
+        prefsRepo.taskPendingId
+    }
+
+    suspend fun setTaskPendingId(value: String) = withContext(Dispatchers.IO) {
+        prefsRepo.taskPendingId = value
+    }
+
+    suspend fun getTaskPendingTimestampMs(): Long = withContext(Dispatchers.IO) {
+        prefsRepo.taskPendingTimestampMs
+    }
+
+    suspend fun setTaskPendingTimestampMs(value: Long) = withContext(Dispatchers.IO) {
+        prefsRepo.taskPendingTimestampMs = value
+    }
+
     suspend fun getPomodoroBreathingEnabled(): Boolean = withContext(Dispatchers.IO) {
         prefsRepo.pomodoroBreathingEnabled
     }

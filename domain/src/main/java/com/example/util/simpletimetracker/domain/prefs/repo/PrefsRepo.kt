@@ -148,6 +148,21 @@ interface PrefsRepo {
     // If the activity above (or none) was already chosen.
     var deskModeOffTypeChosen: Boolean
 
+    // Empty - no task.
+    var pomodoroResumeTaskId: String
+
+    // Activity for tasks that are longer than one pomodoro, 0 - not chosen.
+    var taskLongTypeId: Long
+
+    // Same for the tasks that fit into one pomodoro.
+    var taskShortTypeId: Long
+
+    // Task to start when it is known what the delay was spent on, empty - none.
+    var taskPendingId: String
+
+    // When it was requested.
+    var taskPendingTimestampMs: Long
+
     // Offer a breathing exercise when a pomodoro break starts.
     var pomodoroBreathingEnabled: Boolean
 

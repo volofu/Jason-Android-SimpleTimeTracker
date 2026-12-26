@@ -9,6 +9,7 @@ data class PomodoroInfoState(
     val comment: String,
     val isCommentPlaceholder: Boolean,
     // Empty - not visible.
+    val task: String,
     val pausedActivity: String,
     val pausedComment: String,
     val entryTimes: String,

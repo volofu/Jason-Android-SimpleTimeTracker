@@ -13,6 +13,7 @@ import com.example.util.simpletimetracker.domain.record.interactor.RunningRecord
 import com.example.util.simpletimetracker.domain.record.model.Record
 import com.example.util.simpletimetracker.domain.record.model.RecordBase
 import com.example.util.simpletimetracker.domain.recordType.interactor.RecordTypeInteractor
+import com.example.util.simpletimetracker.domain.task.interactor.TaskTimeInteractor
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
@@ -32,6 +33,7 @@ class DeskModeInteractor @Inject constructor(
     private val removeRunningRecordMediator: RemoveRunningRecordMediator,
     private val addRecordMediator: AddRecordMediator,
     private val currentTimestampProvider: CurrentTimestampProvider,
+    private val taskTimeInteractor: TaskTimeInteractor,
 ) {
 
     suspend fun isEnabled(): Boolean {
@@ -133,10 +135,11 @@ class DeskModeInteractor @Inject constructor(
         typeId: Long,
         tags: List<RecordBase.Tag> = emptyList(),
         comment: String = "",
+        taskId: String? = null,
     ): Boolean {
         if (isDelayReasonNeeded()) return false
         prefsInteractor.setDeskModeDelayStarted(0)
-        switchActivity(typeId, tags, comment)
+        switchActivity(typeId, tags, comment, taskId)
         // Would be already started if activity was started just now.
         if (getPomodoroStateInteractor.execute() is GetPomodoroStateInteractor.State.Stopped) {
             pomodoroStartInteractor.start()
@@ -151,15 +154,19 @@ class DeskModeInteractor @Inject constructor(
         typeId: Long,
         tags: List<RecordBase.Tag> = emptyList(),
         comment: String = "",
+        taskId: String? = null,
     ) {
         val now = currentTimestampProvider.get()
-        stopActivities(exceptTypeId = typeId, timeEnded = now)
+        // Same activity on another task is a new entry.
+        val isTaskChanged = taskId != null && taskTimeInteractor.getTaskId(typeId) != taskId
+        stopActivities(exceptTypeId = typeId.takeUnless { isTaskChanged }, timeEnded = now)
         if (runningRecordInteractor.has(typeId)) return
         addRunningRecordMediator.startTimer(
             typeId = typeId,
             tags = tags,
             comment = comment,
             timeStarted = AddRunningRecordMediator.StartTime.Timestamp(now),
+            taskId = taskId,
         )
     }
 

@@ -5,6 +5,8 @@ import com.example.util.simpletimetracker.core.repo.PermissionRepo
 import com.example.util.simpletimetracker.core.repo.ResourceRepo
 import com.example.util.simpletimetracker.domain.prefs.interactor.PrefsInteractor
 import com.example.util.simpletimetracker.domain.recordType.interactor.RecordTypeInteractor
+import com.example.util.simpletimetracker.domain.task.interactor.TaskSyncInteractor
+import com.example.util.simpletimetracker.domain.task.interactor.TaskTypeInteractor
 import com.example.util.simpletimetracker.feature_base_adapter.ViewHolderType
 import com.example.util.simpletimetracker.feature_base_adapter.hintBig.HintBigViewData
 import com.example.util.simpletimetracker.domain.daysOfWeek.model.DayOfWeek
@@ -28,6 +30,8 @@ class PomodoroSettingsViewDataInteractor @Inject constructor(
     private val timeMapper: TimeMapper,
     private val pomodoroWorkScheduleMapper: PomodoroWorkScheduleMapper,
     private val recordTypeInteractor: RecordTypeInteractor,
+    private val taskSyncInteractor: TaskSyncInteractor,
+    private val taskTypeInteractor: TaskTypeInteractor,
 ) {
 
     suspend fun execute(): List<ViewHolderType> {
@@ -136,6 +140,8 @@ class PomodoroSettingsViewDataInteractor @Inject constructor(
             backgroundIsVisible = false,
         )
 
+        result += loadTasksViewData()
+
         result += SettingsSelectorViewData(
             block = SettingsBlock.PomodoroWorkCategories,
             title = resourceRepo.getString(R.string.pomodoro_settings_work_categories),
@@ -167,6 +173,52 @@ class PomodoroSettingsViewDataInteractor @Inject constructor(
         result += loadScheduleViewData()
 
         return result
+    }
+
+    private suspend fun loadTasksViewData(): List<ViewHolderType> {
+        val isConnected = taskSyncInteractor.getState().isConnected
+        val types = if (isConnected) recordTypeInteractor.getAll() else emptyList()
+        val none = resourceRepo.getString(R.string.desk_mode_off_activity_none)
+
+        return listOfNotNull(
+            mapTasksRow(
+                block = SettingsBlock.PomodoroNotion,
+                title = resourceRepo.getString(R.string.notion_title),
+                subtitle = resourceRepo.getString(R.string.notion_settings_hint),
+                value = resourceRepo.getString(
+                    if (isConnected) R.string.notion_settings_connected else R.string.notion_settings_not_connected,
+                ),
+            ),
+            mapTasksRow(
+                block = SettingsBlock.PomodoroLongTaskActivity,
+                title = resourceRepo.getString(R.string.notion_settings_long_type),
+                subtitle = "",
+                value = taskTypeInteractor.getLongTaskType(types)?.name ?: none,
+            ).takeIf { isConnected },
+            mapTasksRow(
+                block = SettingsBlock.PomodoroShortTaskActivity,
+                title = resourceRepo.getString(R.string.notion_settings_short_type),
+                subtitle = "",
+                value = taskTypeInteractor.getShortTaskType(types)?.name ?: none,
+            ).takeIf { isConnected },
+        )
+    }
+
+    private fun mapTasksRow(
+        block: SettingsBlock,
+        title: String,
+        subtitle: String,
+        value: String,
+    ): ViewHolderType {
+        return SettingsSelectorViewData(
+            block = block,
+            title = title,
+            subtitle = subtitle,
+            selectedValue = value,
+            bottomSpaceIsVisible = true,
+            dividerIsVisible = false,
+            backgroundIsVisible = false,
+        )
     }
 
     private suspend fun loadScheduleViewData(): List<ViewHolderType> {

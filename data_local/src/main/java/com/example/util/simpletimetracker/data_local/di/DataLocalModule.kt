@@ -30,6 +30,7 @@ import com.example.util.simpletimetracker.data_local.recordTag.RecordShortcutToR
 import com.example.util.simpletimetracker.data_local.recordTag.RunningRecordToRecordTagDao
 import com.example.util.simpletimetracker.data_local.recordsFilter.FavouriteRecordsFilterDao
 import com.example.util.simpletimetracker.data_local.scheduledReminder.ScheduledReminderDao
+import com.example.util.simpletimetracker.data_local.task.TaskDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -209,5 +210,11 @@ class DataLocalModule {
     @Singleton
     fun getActivityReminderOverrideDao(database: AppDatabase): ActivityReminderOverrideDao {
         return database.activityReminderOverrideDao()
+    }
+
+    @Provides
+    @Singleton
+    fun getTaskDao(database: AppDatabase): TaskDao {
+        return database.taskDao()
     }
 }

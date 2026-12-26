@@ -155,6 +155,23 @@
                     tools:text="Writing the quarterly report" />
 
                 <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/btnPomodoroTask"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?selectableItemBackground"
+                    android:drawablePadding="8dp"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center_vertical"
+                    android:maxLines="2"
+                    android:minHeight="48dp"
+                    android:textColor="?colorSecondary"
+                    android:textSize="15sp"
+                    android:visibility="gone"
+                    tools:text="@string/notion_task_choose"
+                    tools:visibility="visible" />
+
+                <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/btnPomodoroEditEntry"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"

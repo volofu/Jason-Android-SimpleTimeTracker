@@ -51,6 +51,10 @@ import com.example.util.simpletimetracker.data_local.recordsFilter.FavouriteReco
 import com.example.util.simpletimetracker.data_local.recordsFilter.FavouriteRecordsFilterDao
 import com.example.util.simpletimetracker.data_local.scheduledReminder.ScheduledReminderDBO
 import com.example.util.simpletimetracker.data_local.scheduledReminder.ScheduledReminderDao
+import com.example.util.simpletimetracker.data_local.task.TaskDBO
+import com.example.util.simpletimetracker.data_local.task.TaskDao
+import com.example.util.simpletimetracker.data_local.task.TaskLinkDBO
+import com.example.util.simpletimetracker.data_local.task.TaskSessionDBO
 
 @Database(
     entities = [
@@ -80,8 +84,11 @@ import com.example.util.simpletimetracker.data_local.scheduledReminder.Scheduled
         ScheduledReminderDBO::class,
         ActivityReminderOverrideDBO::class,
         ActivityReminderRuleDBO::class,
+        TaskDBO::class,
+        TaskSessionDBO::class,
+        TaskLinkDBO::class,
     ],
-    version = 40,
+    version = 41,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -133,6 +140,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun scheduledReminderDao(): ScheduledReminderDao
 
     abstract fun activityReminderOverrideDao(): ActivityReminderOverrideDao
+
+    abstract fun taskDao(): TaskDao
 
     companion object {
         const val DATABASE_NAME = "simpleTimeTrackerDB"

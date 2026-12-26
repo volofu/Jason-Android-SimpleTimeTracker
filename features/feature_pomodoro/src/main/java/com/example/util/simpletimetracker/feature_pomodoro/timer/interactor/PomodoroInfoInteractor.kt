@@ -21,6 +21,8 @@ import com.example.util.simpletimetracker.domain.record.model.Range
 import com.example.util.simpletimetracker.domain.recordType.interactor.RecordTypeInteractor
 import com.example.util.simpletimetracker.domain.recordType.model.RecordType
 import com.example.util.simpletimetracker.domain.statistics.model.RangeLength
+import com.example.util.simpletimetracker.domain.task.interactor.TaskSyncInteractor
+import com.example.util.simpletimetracker.domain.task.interactor.TaskTimerInteractor
 import com.example.util.simpletimetracker.feature_pomodoro.R
 import com.example.util.simpletimetracker.feature_pomodoro.timer.model.PomodoroInfo
 import javax.inject.Inject
@@ -45,6 +47,8 @@ class PomodoroInfoInteractor @Inject constructor(
     private val deskModeInteractor: DeskModeInteractor,
     private val pomodoroBreakCategoryInteractor: PomodoroBreakCategoryInteractor,
     private val getPomodoroSettingsInteractor: GetPomodoroSettingsInteractor,
+    private val taskTimerInteractor: TaskTimerInteractor,
+    private val taskSyncInteractor: TaskSyncInteractor,
 ) {
 
     suspend fun execute(): PomodoroInfo {
@@ -139,6 +143,8 @@ class PomodoroInfoInteractor @Inject constructor(
             settings = getPomodoroSettingsInteractor.execute(),
             activity = activity,
             pausedActivity = pausedActivity,
+            taskTitle = taskTimerInteractor.getCurrent()?.title,
+            isTasksAvailable = taskSyncInteractor.getState().isConnected,
             entry = entry,
             countUp = countUp,
             typeTodayMs = pomodoroTrackedTimeMapper.mapTrackedTime(typeIntervals, dayRange),

@@ -288,6 +288,26 @@ class PrefsRepoImpl @Inject constructor(
         KEY_DESK_MODE_OFF_TYPE_CHOSEN, false,
     )
 
+    override var pomodoroResumeTaskId: String by prefs.delegate(
+        KEY_POMODORO_RESUME_TASK_ID, "",
+    )
+
+    override var taskLongTypeId: Long by prefs.delegate(
+        KEY_TASK_LONG_TYPE_ID, 0,
+    )
+
+    override var taskShortTypeId: Long by prefs.delegate(
+        KEY_TASK_SHORT_TYPE_ID, 0,
+    )
+
+    override var taskPendingId: String by prefs.delegate(
+        KEY_TASK_PENDING_ID, "",
+    )
+
+    override var taskPendingTimestampMs: Long by prefs.delegate(
+        KEY_TASK_PENDING_TIMESTAMP_MS, 0,
+    )
+
     override var pomodoroBreathingEnabled: Boolean by prefs.delegate(
         KEY_POMODORO_BREATHING_ENABLED, true,
     )
@@ -811,6 +831,8 @@ class PrefsRepoImpl @Inject constructor(
             remove(KEY_DESK_MODE_OFF_TYPE_ID)
             remove(KEY_DESK_MODE_OFF_TYPE_CHOSEN)
             remove(KEY_POMODORO_BREATHING_ENABLED)
+            remove(KEY_TASK_LONG_TYPE_ID)
+            remove(KEY_TASK_SHORT_TYPE_ID)
         }
     }
 
@@ -904,6 +926,11 @@ class PrefsRepoImpl @Inject constructor(
         private const val KEY_DESK_MODE_DELAY_STARTED = "deskModeDelayStarted"
         const val KEY_DESK_MODE_OFF_TYPE_ID = "deskModeOffTypeId"
         const val KEY_DESK_MODE_OFF_TYPE_CHOSEN = "deskModeOffTypeChosen"
+        private const val KEY_POMODORO_RESUME_TASK_ID = "pomodoroResumeTaskId"
+        const val KEY_TASK_LONG_TYPE_ID = "taskLongTypeId"
+        const val KEY_TASK_SHORT_TYPE_ID = "taskShortTypeId"
+        private const val KEY_TASK_PENDING_ID = "taskPendingId"
+        private const val KEY_TASK_PENDING_TIMESTAMP_MS = "taskPendingTimestampMs"
         const val KEY_POMODORO_BREATHING_ENABLED = "pomodoroBreathingEnabled"
         const val KEY_POMODORO_BREAK_CATEGORY_ID = "pomodoroBreakCategoryId"
         const val KEY_ALLOW_MULTIPLE_ACTIVITY_FILTERS = "allowMultipleActivityFilters"
