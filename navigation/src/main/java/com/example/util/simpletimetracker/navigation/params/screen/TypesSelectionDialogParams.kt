@@ -22,6 +22,8 @@ data class TypesSelectionDialogParams(
     val allowSelectTagValueOnStart: Boolean = false,
     // Not empty - shows a button with this text that reveals types hidden by excludedTypeIds.
     val showExcludedTypesButtonText: String = "",
+    // Not empty - shows a button with this text that selects nothing, result is an empty list.
+    val selectNoneButtonText: String = "",
 ) : Parcelable, ScreenParams {
 
     sealed interface Type : Parcelable {

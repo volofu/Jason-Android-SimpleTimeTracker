@@ -5,214 +5,181 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnPomodoroSettings"
-        style="@style/ContainerRangeOptionsButton"
-        android:layout_marginEnd="8dp"
-        android:backgroundTint="?appCardBackgroundColor"
-        app:icon="@drawable/tab_settings"
-        app:iconTint="?appInactiveColor"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
-
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        app:layout_constraintBottom_toBottomOf="@id/viewPomodoroTimer"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@id/viewPomodoroTimer">
-
-        <androidx.constraintlayout.widget.Group
-            android:id="@+id/groupPomodoroTimerHours"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:visibility="gone"
-            app:constraint_referenced_ids="tvPomodoroTimerHours, tvPomodoroTimerHoursDelimiter, tvPomodoroTimerHoursLegend"
-            tools:visibility="visible" />
-
-        <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/tvPomodoroTimerHoursLegend"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="sans-serif-condensed"
-            android:includeFontPadding="false"
-            android:text="@string/time_hour"
-            android:textColor="?appTextHintColor"
-            android:textSize="16sp"
-            app:layout_constraintBottom_toTopOf="@id/tvPomodoroTimerHours"
-            app:layout_constraintEnd_toEndOf="@id/tvPomodoroTimerHours"
-            app:layout_constraintStart_toStartOf="@id/tvPomodoroTimerHours" />
-
-        <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/tvPomodoroTimerHours"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="sans-serif-condensed"
-            android:includeFontPadding="false"
-            android:textColor="?appTextPrimaryColor"
-            android:textSize="36sp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/tvPomodoroTimerHoursDelimiter"
-            app:layout_constraintHorizontal_chainStyle="packed"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:text="12" />
-
-        <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/tvPomodoroTimerHoursDelimiter"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="sans-serif-condensed-light"
-            android:includeFontPadding="false"
-            android:paddingHorizontal="2dp"
-            android:text=":"
-            android:textColor="?appTextPrimaryColor"
-            android:textSize="36sp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/tvPomodoroTimerMinutes"
-            app:layout_constraintStart_toEndOf="@id/tvPomodoroTimerHours"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:ignore="HardcodedText" />
-
-        <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/tvPomodoroTimerMinutesLegend"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="sans-serif-condensed"
-            android:includeFontPadding="false"
-            android:text="@string/time_minute"
-            android:textColor="?appTextHintColor"
-            android:textSize="16sp"
-            app:layout_constraintBottom_toTopOf="@id/tvPomodoroTimerMinutes"
-            app:layout_constraintEnd_toEndOf="@id/tvPomodoroTimerMinutes"
-            app:layout_constraintStart_toStartOf="@id/tvPomodoroTimerMinutes" />
-
-        <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/tvPomodoroTimerMinutes"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="sans-serif-condensed"
-            android:includeFontPadding="false"
-            android:textColor="?appTextPrimaryColor"
-            android:textSize="36sp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/tvPomodoroTimerMinutesDelimiter"
-            app:layout_constraintStart_toEndOf="@id/tvPomodoroTimerHoursDelimiter"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:text="34" />
-
-        <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/tvPomodoroTimerMinutesDelimiter"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="sans-serif-condensed-light"
-            android:includeFontPadding="false"
-            android:paddingHorizontal="2dp"
-            android:text=":"
-            android:textColor="?appTextPrimaryColor"
-            android:textSize="36sp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/tvPomodoroTimerSeconds"
-            app:layout_constraintStart_toEndOf="@id/tvPomodoroTimerMinutes"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:ignore="HardcodedText" />
-
-        <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/tvPomodoroTimerSecondsLegend"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="sans-serif-condensed"
-            android:includeFontPadding="false"
-            android:text="@string/time_second"
-            android:textColor="?appTextHintColor"
-            android:textSize="16sp"
-            app:layout_constraintBottom_toTopOf="@id/tvPomodoroTimerSeconds"
-            app:layout_constraintEnd_toEndOf="@id/tvPomodoroTimerSeconds"
-            app:layout_constraintStart_toStartOf="@id/tvPomodoroTimerSeconds" />
-
-        <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/tvPomodoroTimerSeconds"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="sans-serif-condensed"
-            android:includeFontPadding="false"
-            android:textColor="?appTextPrimaryColor"
-            android:textSize="36sp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/tvPomodoroTimerMinutesDelimiter"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:text="56" />
-
-        <androidx.constraintlayout.widget.Barrier
-            android:id="@+id/barrierPomodoroTimes"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:barrierDirection="bottom"
-            app:constraint_referenced_ids="tvPomodoroTimerHours, tvPomodoroTimerMinutes, tvPomodoroTimerSeconds" />
-
-        <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/tvPomodoroCycleHint"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:fontFamily="sans-serif-condensed"
-            android:gravity="center"
-            android:textColor="?appTextHintColor"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/barrierPomodoroTimes"
-            tools:text="@string/pomodoro_state_focus" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
+    <!-- Everything inside is recolored to be visible on the pause background. -->
     <LinearLayout
         android:id="@+id/containerPomodoroHeader"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="24dp"
-        android:layout_marginTop="16dp"
-        android:gravity="center_horizontal"
         android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="8dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/tvPomodoroActivityName"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:fontFamily="sans-serif-medium"
-            android:gravity="center"
-            android:maxLines="1"
-            android:textColor="?appTextPrimaryColor"
-            android:textSize="22sp"
-            tools:text="Deep work" />
+            android:layout_height="56dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/tvPomodoroComment"
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/btnPomodoroSettings"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="-12dp"
+                android:background="?selectableItemBackgroundBorderless"
+                android:contentDescription="@string/shortcut_navigation_settings"
+                android:padding="12dp"
+                app:srcCompat="@drawable/tab_settings"
+                app:tint="?appTextPrimaryColor" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/switchPomodoroDeskMode"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/desk_mode_title"
+                android:textColor="?appTextPrimaryColor"
+                android:textSize="16sp"
+                app:switchPadding="12dp" />
+
+        </LinearLayout>
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:ellipsize="end"
-            android:fontFamily="sans-serif-condensed"
-            android:gravity="center"
-            android:maxLines="2"
-            android:textColor="?appTextPrimaryColor"
-            android:textSize="16sp"
-            tools:text="Writing the quarterly report" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <FrameLayout
+                android:layout_width="@dimen/pomodoro_timer_size"
+                android:layout_height="@dimen/pomodoro_timer_size">
+
+                <com.google.android.material.progressindicator.CircularProgressIndicator
+                    android:id="@+id/viewPomodoroTimer"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    app:indicatorColor="?colorSecondary"
+                    app:indicatorInset="0dp"
+                    app:indicatorSize="@dimen/pomodoro_timer_size"
+                    app:trackColor="?appDividerColor"
+                    app:trackCornerRadius="0dp"
+                    app:trackThickness="6dp"
+                    tools:max="100"
+                    tools:progress="75" />
+
+                <!-- The biggest text box that fits inside of the circle. -->
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/tvPomodoroTimerTime"
+                    android:layout_width="116dp"
+                    android:layout_height="68dp"
+                    android:layout_gravity="center"
+                    android:fontFamily="sans-serif-condensed"
+                    android:fontFeatureSettings="tnum"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:textColor="?appTextPrimaryColor"
+                    android:textStyle="bold"
+                    app:autoSizeMaxTextSize="64dp"
+                    app:autoSizeMinTextSize="12dp"
+                    app:autoSizeStepGranularity="1dp"
+                    app:autoSizeTextType="uniform"
+                    tools:text="24:59" />
+
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/tvPomodoroCycleHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-condensed"
+                    android:textColor="?appTextPrimaryColor"
+                    android:textSize="16sp"
+                    tools:text="@string/pomodoro_state_focus" />
+
+                <LinearLayout
+                    android:id="@+id/btnPomodoroSwitchActivity"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?selectableItemBackground"
+                    android:contentDescription="@string/pomodoro_switch_activity"
+                    android:gravity="center_vertical"
+                    android:minHeight="48dp"
+                    android:orientation="horizontal">
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/tvPomodoroActivityName"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:fontFamily="sans-serif-medium"
+                        android:maxLines="4"
+                        android:textColor="?appTextPrimaryColor"
+                        android:textSize="19sp"
+                        tools:text="Deep work" />
+
+                    <androidx.appcompat.widget.AppCompatImageView
+                        android:id="@+id/ivPomodoroSwitchActivity"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_marginStart="8dp"
+                        app:srcCompat="@drawable/ic_swap_horiz_24px"
+                        app:tint="?appTextPrimaryColor" />
+
+                </LinearLayout>
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/tvPomodoroComment"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-condensed"
+                    android:maxLines="2"
+                    android:textColor="?appTextPrimaryColor"
+                    android:textSize="15sp"
+                    tools:text="Writing the quarterly report" />
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/btnPomodoroEditEntry"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="?selectableItemBackground"
+                    android:fontFamily="sans-serif-medium"
+                    android:paddingVertical="8dp"
+                    android:paddingEnd="12dp"
+                    android:text="@string/pomodoro_info_edit_entry"
+                    android:textColor="?colorSecondary"
+                    android:textSize="14sp"
+                    android:visibility="gone"
+                    tools:ignore="RtlSymmetry"
+                    tools:visibility="visible" />
+
+            </LinearLayout>
+
+        </LinearLayout>
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/tvPomodoroPausedTask"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:ellipsize="end"
             android:fontFamily="sans-serif-condensed"
-            android:gravity="center"
-            android:maxLines="2"
-            android:textColor="?appTextHintColor"
+            android:textColor="?appTextPrimaryColor"
             android:textSize="14sp"
             android:visibility="gone"
             tools:text="Paused: Deep work"
@@ -222,12 +189,8 @@
             android:id="@+id/tvPomodoroPausedComment"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:ellipsize="end"
             android:fontFamily="sans-serif-condensed"
-            android:gravity="center"
-            android:maxLines="2"
-            android:textColor="?appTextHintColor"
+            android:textColor="?appTextPrimaryColor"
             android:textSize="14sp"
             android:visibility="gone"
             tools:text="Paused comment: No comment"
@@ -237,303 +200,242 @@
             android:id="@+id/tvPomodoroEntryTimes"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="4dp"
             android:fontFamily="sans-serif-condensed"
-            android:gravity="center"
-            android:maxLines="2"
-            android:textColor="?appTextHintColor"
+            android:textColor="?appTextPrimaryColor"
             android:textSize="14sp"
             tools:text="Total 1:23:45  \u00B7  Focus 1:10:00  \u00B7  Pause 0:13:45" />
 
-        <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/btnPomodoroEditEntry"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:background="?selectableItemBackground"
-            android:fontFamily="sans-serif-condensed"
-            android:padding="6dp"
-            android:text="@string/pomodoro_info_edit_entry"
-            android:textColor="?colorSecondary"
-            android:textSize="14sp"
-            android:visibility="gone"
-            tools:visibility="visible" />
-
     </LinearLayout>
 
-    <LinearLayout
-        android:id="@+id/tablePomodoroStats"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="24dp"
-        android:layout_marginBottom="8dp"
-        android:orientation="vertical"
-        app:layout_constraintBottom_toTopOf="@id/flowPomodoroMainButtons"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <androidx.appcompat.widget.AppCompatImageView
-                android:id="@+id/btnPomodoroExpand"
-                android:layout_width="0dp"
-                android:layout_height="28dp"
-                android:layout_weight="1"
-                android:background="?selectableItemBackground"
-                android:contentDescription="@string/pomodoro_info_expand"
-                android:padding="4dp"
-                android:scaleType="fitStart"
-                app:srcCompat="@drawable/pomodoro_expand"
-                app:tint="?appTextHintColor" />
-
-            <androidx.appcompat.widget.AppCompatTextView
-                android:layout_width="104dp"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-condensed"
-                android:gravity="end"
-                android:text="@string/pomodoro_info_today"
-                android:textColor="?appTextHintColor"
-                android:textSize="13sp" />
-
-            <androidx.appcompat.widget.AppCompatTextView
-                android:layout_width="104dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:fontFamily="sans-serif-condensed"
-                android:gravity="end"
-                android:text="@string/pomodoro_info_week"
-                android:textColor="?appTextHintColor"
-                android:textSize="13sp" />
-
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/containerPomodoroStatsRows"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
-    </LinearLayout>
-
-    <com.google.android.material.progressindicator.CircularProgressIndicator
-        android:id="@+id/viewPomodoroTimer"
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scrollPomodoroContent"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginHorizontal="32dp"
-        android:layout_marginTop="16dp"
-        android:layout_marginBottom="16dp"
-        app:indicatorColor="?colorSecondary"
-        app:indicatorInset="0dp"
-        app:layout_constraintBottom_toTopOf="@id/tablePomodoroStats"
-        app:layout_constraintDimensionRatio="1:1"
+        app:layout_constraintBottom_toTopOf="@id/containerPomodoroButtons"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/containerPomodoroHeader"
-        app:trackColor="?appDividerColor"
-        app:trackCornerRadius="0dp"
-        app:trackThickness="1dp"
-        tools:max="100"
-        tools:progress="75" />
-
-    <androidx.constraintlayout.helper.widget.Flow
-        android:id="@+id/flowPomodoroMainButtons"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="64dp"
-        app:flow_horizontalGap="20dp"
-        app:constraint_referenced_ids="btnPomodoroPrev, btnPomodoroStart, btnPomodoroNext, btnPomodoroRestart, btnPomodoroPause"
-        app:flow_horizontalStyle="packed"
-        app:flow_maxElementsWrap="3"
-        app:flow_wrapMode="chain"
-        app:layout_constraintBottom_toBottomOf="parent" />
-
-    <androidx.cardview.widget.CardView
-        android:id="@+id/btnPomodoroRestart"
-        style="@style/SettingsCard"
-        android:layout_width="@dimen/additional_button_size"
-        android:layout_height="@dimen/additional_button_size"
-        android:foreground="?selectableItemBackground"
-        app:cardCornerRadius="@dimen/additional_button_corner_radius"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <androidx.appcompat.widget.AppCompatImageView
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:scaleType="center"
-            android:tint="?appContrastColor"
-            app:srcCompat="@drawable/button_restart" />
-
-    </androidx.cardview.widget.CardView>
-
-    <androidx.cardview.widget.CardView
-        android:id="@+id/btnPomodoroStart"
-        style="@style/SettingsCard"
-        android:layout_width="@dimen/main_button_width"
-        android:layout_height="@dimen/main_button_height"
-        android:foreground="?selectableItemBackground"
-        app:cardCornerRadius="@dimen/main_button_corner_radius"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/ivPomodoroButton"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:scaleType="center"
-            android:tint="?appContrastColor"
-            tools:srcCompat="@drawable/button_stop" />
-
-    </androidx.cardview.widget.CardView>
-
-    <androidx.cardview.widget.CardView
-        android:id="@+id/btnPomodoroPause"
-        style="@style/SettingsCard"
-        android:layout_width="@dimen/additional_button_size"
-        android:layout_height="@dimen/additional_button_size"
-        android:foreground="?selectableItemBackground"
-        app:cardCornerRadius="@dimen/additional_button_corner_radius"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <androidx.appcompat.widget.AppCompatImageView
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:scaleType="center"
-            android:tint="?appContrastColor"
-            app:srcCompat="@drawable/button_pause" />
-
-    </androidx.cardview.widget.CardView>
-
-    <androidx.cardview.widget.CardView
-        android:id="@+id/btnPomodoroPrev"
-        style="@style/SettingsCard"
-        android:layout_width="@dimen/additional_button_size"
-        android:layout_height="@dimen/additional_button_size"
-        android:foreground="?selectableItemBackground"
-        app:cardCornerRadius="@dimen/additional_button_corner_radius"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <androidx.appcompat.widget.AppCompatImageView
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:rotation="180"
-            android:scaleType="center"
-            android:tint="?appContrastColor"
-            app:srcCompat="@drawable/button_next" />
-
-    </androidx.cardview.widget.CardView>
-
-    <androidx.cardview.widget.CardView
-        android:id="@+id/btnPomodoroNext"
-        style="@style/SettingsCard"
-        android:layout_width="@dimen/additional_button_size"
-        android:layout_height="@dimen/additional_button_size"
-        android:foreground="?selectableItemBackground"
-        app:cardCornerRadius="@dimen/additional_button_corner_radius"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <androidx.appcompat.widget.AppCompatImageView
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:scaleType="center"
-            android:tint="?appContrastColor"
-            app:srcCompat="@drawable/button_next" />
-
-    </androidx.cardview.widget.CardView>
-
-    <ScrollView
-        android:id="@+id/scrollPomodoroExpanded"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:background="?appBackgroundColor"
-        android:clickable="true"
-        android:elevation="8dp"
-        android:focusable="true"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        tools:visibility="gone">
+        app:layout_constraintTop_toBottomOf="@id/containerPomodoroHeader">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="24dp"
-            android:paddingTop="16dp"
-            android:paddingBottom="32dp">
+            android:paddingHorizontal="16dp">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/groupPomodoroQuickPicks"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:visibility="gone"
+                app:chipSpacingHorizontal="8dp"
+                app:chipSpacingVertical="0dp" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:baselineAligned="false"
                 android:orientation="horizontal">
 
-                <androidx.appcompat.widget.AppCompatImageView
-                    android:id="@+id/btnPomodoroCollapse"
+                <include
+                    android:id="@+id/summaryPomodoroToday"
+                    layout="@layout/pomodoro_stats_summary"
                     android:layout_width="0dp"
-                    android:layout_height="28dp"
-                    android:layout_weight="1"
-                    android:background="?selectableItemBackground"
-                    android:contentDescription="@string/pomodoro_info_collapse"
-                    android:padding="4dp"
-                    android:scaleType="fitStart"
-                    app:srcCompat="@drawable/pomodoro_collapse"
-                    app:tint="?appTextHintColor" />
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1" />
 
-                <androidx.appcompat.widget.AppCompatTextView
-                    android:layout_width="104dp"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-condensed"
-                    android:gravity="end"
-                    android:text="@string/pomodoro_info_today"
-                    android:textColor="?appTextHintColor"
-                    android:textSize="13sp" />
-
-                <androidx.appcompat.widget.AppCompatTextView
-                    android:layout_width="104dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
-                    android:fontFamily="sans-serif-condensed"
-                    android:gravity="end"
-                    android:text="@string/pomodoro_info_week"
-                    android:textColor="?appTextHintColor"
-                    android:textSize="13sp" />
+                <include
+                    android:id="@+id/summaryPomodoroWeek"
+                    layout="@layout/pomodoro_stats_summary"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1" />
 
             </LinearLayout>
 
-            <LinearLayout
-                android:id="@+id/containerPomodoroExpandedRows"
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical" />
+                android:layout_marginVertical="8dp"
+                app:cardBackgroundColor="?appCardBackgroundColor"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeColor="?appDividerColor"
+                app:strokeWidth="1dp">
 
-            <androidx.appcompat.widget.AppCompatCheckBox
-                android:id="@+id/cbPomodoroUnutilizedExpanded"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-condensed"
-                android:text="@string/pomodoro_info_include_unutilized"
-                android:textColor="?appTextHintColor"
-                android:textSize="13sp" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="12dp"
+                    android:paddingTop="10dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <androidx.appcompat.widget.AppCompatTextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="20dp"
+                            android:layout_weight="1"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/pomodoro_info_today"
+                            android:textColor="?appTextPrimaryColor"
+                            android:textSize="16sp" />
+
+                        <androidx.appcompat.widget.AppCompatTextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/pomodoro_info_week"
+                            android:textColor="?appTextPrimaryColor"
+                            android:textSize="16sp" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/containerPomodoroStatsRows"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+
+                    <androidx.appcompat.widget.AppCompatCheckBox
+                        android:id="@+id/cbPomodoroUnutilized"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:fontFamily="sans-serif-condensed"
+                        android:text="@string/pomodoro_info_include_unutilized"
+                        android:textColor="?appTextPrimaryColor"
+                        android:textSize="14sp"
+                        android:visibility="gone" />
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/btnPomodoroExpand"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:background="?selectableItemBackground"
+                        android:fontFamily="sans-serif-medium"
+                        android:gravity="center"
+                        android:textColor="?appTextPrimaryColor"
+                        android:textSize="14sp"
+                        tools:text="@string/pomodoro_info_expand" />
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
 
         </LinearLayout>
 
-    </ScrollView>
+    </androidx.core.widget.NestedScrollView>
+
+    <LinearLayout
+        android:id="@+id/containerPomodoroButtons"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingVertical="12dp"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/btnPomodoroPrev"
+            style="@style/SettingsCard"
+            android:layout_width="@dimen/additional_button_size"
+            android:layout_height="@dimen/additional_button_size"
+            android:layout_marginHorizontal="4dp"
+            android:foreground="?selectableItemBackground"
+            app:cardCornerRadius="@dimen/additional_button_corner_radius">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:rotation="180"
+                android:scaleType="center"
+                android:tint="?appContrastColor"
+                app:srcCompat="@drawable/button_next" />
+
+        </androidx.cardview.widget.CardView>
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/btnPomodoroRestart"
+            style="@style/SettingsCard"
+            android:layout_width="@dimen/additional_button_size"
+            android:layout_height="@dimen/additional_button_size"
+            android:layout_marginHorizontal="4dp"
+            android:foreground="?selectableItemBackground"
+            app:cardCornerRadius="@dimen/additional_button_corner_radius">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="center"
+                android:tint="?appContrastColor"
+                app:srcCompat="@drawable/button_restart" />
+
+        </androidx.cardview.widget.CardView>
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/btnPomodoroStart"
+            style="@style/SettingsCard"
+            android:layout_width="@dimen/main_button_width"
+            android:layout_height="@dimen/main_button_height"
+            android:layout_marginHorizontal="4dp"
+            android:foreground="?selectableItemBackground"
+            app:cardCornerRadius="@dimen/main_button_corner_radius">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/ivPomodoroButton"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="center"
+                android:tint="?appContrastColor"
+                tools:srcCompat="@drawable/button_stop" />
+
+        </androidx.cardview.widget.CardView>
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/btnPomodoroPause"
+            style="@style/SettingsCard"
+            android:layout_width="@dimen/additional_button_size"
+            android:layout_height="@dimen/additional_button_size"
+            android:layout_marginHorizontal="4dp"
+            android:foreground="?selectableItemBackground"
+            app:cardCornerRadius="@dimen/additional_button_corner_radius">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="center"
+                android:tint="?appContrastColor"
+                app:srcCompat="@drawable/button_pause" />
+
+        </androidx.cardview.widget.CardView>
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/btnPomodoroNext"
+            style="@style/SettingsCard"
+            android:layout_width="@dimen/additional_button_size"
+            android:layout_height="@dimen/additional_button_size"
+            android:layout_marginHorizontal="4dp"
+            android:foreground="?selectableItemBackground"
+            app:cardCornerRadius="@dimen/additional_button_corner_radius">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="center"
+                android:tint="?appContrastColor"
+                app:srcCompat="@drawable/button_next" />
+
+        </androidx.cardview.widget.CardView>
+
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -7,5 +7,6 @@
 
     <dimen name="additional_button_corner_radius">27dp</dimen>
     <dimen name="additional_button_size">54dp</dimen>
+    <dimen name="pomodoro_timer_size">140dp</dimen>
 
 </resources>

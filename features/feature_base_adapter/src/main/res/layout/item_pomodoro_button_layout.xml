@@ -21,7 +21,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:gravity="center"
+            android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="16dp">
 
@@ -43,13 +43,25 @@
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/tvPomodoroButtonStatus"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="12dp"
+                android:layout_weight="1"
                 android:fontFamily="sans-serif-condensed"
                 android:textColor="?appTextHintColor"
                 android:textSize="14sp"
                 tools:text="Running" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/switchPomodoroButtonDeskMode"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_marginStart="12dp"
+                android:fontFamily="sans-serif-condensed"
+                android:text="@string/desk_mode_title"
+                android:textColor="?appTextPrimaryColor"
+                android:textSize="14sp"
+                app:switchPadding="8dp" />
 
         </LinearLayout>
 

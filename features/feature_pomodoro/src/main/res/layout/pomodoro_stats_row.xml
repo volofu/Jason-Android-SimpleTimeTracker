@@ -4,63 +4,67 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:gravity="center_vertical"
-    android:minHeight="28dp"
-    android:orientation="horizontal"
-    android:paddingVertical="2dp">
+    android:orientation="vertical"
+    android:paddingTop="10dp">
 
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/ivPomodoroStatsIcon"
-        android:layout_width="20dp"
-        android:layout_height="20dp"
-        android:layout_marginEnd="-12dp"
-        android:visibility="gone"
-        app:tint="?colorSecondary"
-        tools:srcCompat="@drawable/pomodoro_break_cup"
-        tools:visibility="visible" />
-
-    <View
-        android:id="@+id/viewPomodoroStatsDot"
-        android:layout_width="8dp"
-        android:layout_height="8dp"
-        android:background="@drawable/pomodoro_stats_dot"
-        android:visibility="invisible"
-        tools:visibility="visible" />
-
-    <androidx.appcompat.widget.AppCompatTextView
-        android:id="@+id/tvPomodoroStatsName"
-        android:layout_width="0dp"
+    <!-- Name is on its own line to never be cut. -->
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:layout_weight="1"
-        android:ellipsize="end"
-        android:fontFamily="sans-serif-condensed"
-        android:maxLines="1"
-        android:textColor="?appTextPrimaryColor"
-        android:textSize="15sp"
-        tools:text="UduTech" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-    <androidx.appcompat.widget.AppCompatTextView
-        android:id="@+id/tvPomodoroStatsToday"
-        android:layout_width="104dp"
-        android:layout_height="wrap_content"
-        android:fontFamily="sans-serif-condensed"
-        android:gravity="end"
-        android:maxLines="1"
-        android:textColor="?appTextPrimaryColor"
-        android:textSize="15sp"
-        tools:text="9:29 / 10:00" />
+        <View
+            android:id="@+id/viewPomodoroStatsDot"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/pomodoro_stats_dot"
+            android:visibility="gone"
+            tools:visibility="visible" />
 
-    <androidx.appcompat.widget.AppCompatTextView
-        android:id="@+id/tvPomodoroStatsWeek"
-        android:layout_width="104dp"
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/ivPomodoroStatsIcon"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_marginEnd="6dp"
+            android:visibility="gone"
+            app:tint="?appTextPrimaryColor" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/tvPomodoroStatsName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="?appTextPrimaryColor"
+            android:textSize="14sp"
+            tools:text="UduTech - Desk Time: Pebbles" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:fontFamily="sans-serif-condensed"
-        android:gravity="end"
-        android:maxLines="1"
-        android:textColor="?appTextPrimaryColor"
-        android:textSize="15sp"
-        tools:text="9:29 / 10:00" />
+        android:layout_marginTop="2dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <include
+            android:id="@+id/cellPomodoroStatsToday"
+            layout="@layout/pomodoro_stats_cell"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="20dp"
+            android:layout_weight="1" />
+
+        <include
+            android:id="@+id/cellPomodoroStatsWeek"
+            layout="@layout/pomodoro_stats_cell"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
+
+    </LinearLayout>
 
 </LinearLayout>

@@ -68,6 +68,7 @@ class RunningRecordsViewDataInteractor @Inject constructor(
         val showPomodoroButton = prefsInteractor.getEnablePomodoroMode()
         val showRepeatButton = prefsInteractor.getEnableRepeatButton()
         val isPomodoroStarted = prefsInteractor.getPomodoroModeStartedTimestampMs() != 0L
+        val isDeskMode = prefsInteractor.getDeskModeEnabled()
         val isPomodoroPaused = prefsInteractor.getPomodoroModePausedTimestampMs() != 0L
         val retroactiveTrackingModeEnabled = prefsInteractor.getRetroactiveTrackingMode()
         val isFiltersCollapsed = prefsInteractor.getIsActivityFiltersCollapsed()
@@ -215,6 +216,7 @@ class RunningRecordsViewDataInteractor @Inject constructor(
                                 else -> resourceRepo.getString(R.string.pomodoro_button_running)
                             },
                             isActive = isPomodoroStarted,
+                            isDeskMode = isDeskMode,
                         ).let(::add)
                     }
                     data.let(::addAll)

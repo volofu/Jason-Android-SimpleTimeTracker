@@ -8,6 +8,7 @@ import com.example.util.simpletimetracker.domain.notifications.interactor.Activi
 import com.example.util.simpletimetracker.domain.notifications.interactor.NotificationGoalCountInteractor
 import com.example.util.simpletimetracker.domain.notifications.interactor.UpdateExternalViewsInteractor
 import com.example.util.simpletimetracker.domain.pomodoro.interactor.PomodoroStartInteractor
+import com.example.util.simpletimetracker.domain.pomodoro.interactor.PomodoroStopInteractor
 import com.example.util.simpletimetracker.domain.prefs.interactor.PrefsInteractor
 import com.example.util.simpletimetracker.domain.record.model.Record
 import com.example.util.simpletimetracker.domain.record.model.RecordDataSelectionDialogResult
@@ -29,6 +30,7 @@ import org.mockito.Mockito.`when`
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.eq
+import org.mockito.kotlin.inOrder
 import org.mockito.kotlin.spy
 import org.mockito.kotlin.times
 import java.util.concurrent.TimeUnit
@@ -47,6 +49,7 @@ class AddRunningRecordMediatorTest {
     private val activityStartedStoppedBroadcastInteractor: ActivityStartedStoppedBroadcastInteractor = mock()
     private val shouldShowRecordDataSelectionInteractor: ShouldShowRecordDataSelectionInteractor = mock()
     private val pomodoroStartInteractor: PomodoroStartInteractor = mock()
+    private val pomodoroStopInteractor: PomodoroStopInteractor = mock()
     private val complexRuleProcessActionInteractor: ComplexRuleProcessActionInteractor = mock()
     private val updateExternalViewsInteractor: UpdateExternalViewsInteractor = mock()
     private val currentTimestampProvider: CurrentTimestampProvider = mock()
@@ -69,6 +72,7 @@ class AddRunningRecordMediatorTest {
         activityStartedStoppedBroadcastInteractor = activityStartedStoppedBroadcastInteractor,
         shouldShowRecordDataSelectionInteractor = shouldShowRecordDataSelectionInteractor,
         pomodoroStartInteractor = pomodoroStartInteractor,
+        pomodoroStopInteractor = pomodoroStopInteractor,
         processRulesInteractor = processRulesInteractor,
         updateExternalViewsInteractor = updateExternalViewsInteractor,
         currentTimestampProvider = currentTimestampProvider,
@@ -325,6 +329,7 @@ class AddRunningRecordMediatorTest {
     fun addAfterChangeDoesNotEmitLifecycleEvent(): Unit = runBlocking {
         // When
         subject.addAfterChange(
+            prevTypeId = typeId,
             typeId = typeId,
             timeStarted = currentTime,
             comment = "comment",
@@ -338,6 +343,28 @@ class AddRunningRecordMediatorTest {
             updateNotificationSwitch = true,
             lifecycleEvent = null,
         )
+    }
+
+    @Test
+    fun switchingActivityChecksPomodoroOnlyAfterNewOneIsRunning(): Unit = runBlocking {
+        // Given
+        `when`(runningRecordInteractor.getAll()).thenReturn(listOf(runningRecords[1]))
+
+        // When
+        subject.startTimer(typeId = typeId, tags = emptyList(), comment = "")
+
+        // Then
+        val order = inOrder(removeRunningRecordMediator, runningRecordInteractor, pomodoroStopInteractor)
+        order.verify(removeRunningRecordMediator).removeWithRecordAdd(
+            runningRecord = eq(runningRecords[1]),
+            updateWidgets = any(),
+            updateNotificationSwitch = any(),
+            timeEnded = anyOrNull(),
+            requestId = anyOrNull(),
+            checkPomodoroStop = eq(false),
+        )
+        order.verify(runningRecordInteractor).add(any())
+        order.verify(pomodoroStopInteractor).checkAndStop(runningRecords[1].id)
     }
 
     @Test

@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.viewModelScope
 import com.example.util.simpletimetracker.core.base.BaseViewModel
 import com.example.util.simpletimetracker.core.extension.lazySuspend
+import com.example.util.simpletimetracker.core.interactor.DeskModeOffInteractor
 import com.example.util.simpletimetracker.core.extension.set
 import com.example.util.simpletimetracker.core.repo.ResourceRepo
 import com.example.util.simpletimetracker.feature_pomodoro.R
@@ -36,6 +37,7 @@ class PomodoroSettingsViewModel @Inject constructor(
     private val pomodoroSettingsViewDataInteractor: PomodoroSettingsViewDataInteractor,
     private val pomodoroCycleNotificationInteractor: PomodoroCycleNotificationInteractor,
     private val pomodoroWorkScheduleMapper: PomodoroWorkScheduleMapper,
+    private val deskModeOffInteractor: DeskModeOffInteractor,
 ) : BaseViewModel() {
 
     val content: LiveData<List<ViewHolderType>> by lazySuspend { loadContent() }
@@ -73,6 +75,10 @@ class PomodoroSettingsViewModel @Inject constructor(
                 onWorkSelectionClicked(isCategory = true)
             SettingsBlock.PomodoroCountUp ->
                 onCountUpClicked()
+            SettingsBlock.PomodoroDeskModeOffActivity ->
+                onDeskModeOffActivityClicked()
+            SettingsBlock.PomodoroBreathing ->
+                onBreathingClicked()
             else -> {
                 PomodoroScheduleItem.all.firstOrNull { block == it.startBlock || block == it.endBlock }
                     ?.let { onScheduleClicked(it, isStart = block == it.startBlock) }
@@ -242,10 +248,20 @@ class PomodoroSettingsViewModel @Inject constructor(
 
     fun onDataSelected(tag: String?, dataIds: List<Long>) = viewModelScope.launch {
         when (tag) {
+            DESK_MODE_OFF_SELECTION_TAG -> deskModeOffInteractor.saveActivity(dataIds)
             WORK_CATEGORIES_SELECTION_TAG -> prefsInteractor.setPomodoroWorkCategories(dataIds)
             WORK_ACTIVITIES_SELECTION_TAG -> prefsInteractor.setPomodoroWorkActivities(dataIds)
             else -> return@launch
         }
+        updateContent()
+    }
+
+    private fun onDeskModeOffActivityClicked() {
+        deskModeOffInteractor.showSelection(DESK_MODE_OFF_SELECTION_TAG)
+    }
+
+    private fun onBreathingClicked() = viewModelScope.launch {
+        prefsInteractor.setPomodoroBreathingEnabled(!prefsInteractor.getPomodoroBreathingEnabled())
         updateContent()
     }
 
@@ -273,6 +289,7 @@ class PomodoroSettingsViewModel @Inject constructor(
         const val BREAK_TIME_DURATION_DIALOG_TAG = "BREAK_TIME_DURATION_DIALOG_TAG"
         const val LONG_BREAK_TIME_DURATION_DIALOG_TAG = "LONG_BREAK_TIME_DURATION_DIALOG_TAG"
         const val PERIODS_UNTIL_LONG_BREAK_DIALOG_TAG = "PERIODS_UNTIL_LONG_BREAK_DIALOG_TAG"
+        private const val DESK_MODE_OFF_SELECTION_TAG = "POMODORO_DESK_MODE_OFF_SELECTION_TAG"
         private const val WORK_CATEGORIES_SELECTION_TAG = "POMODORO_WORK_CATEGORIES_SELECTION_TAG"
         private const val WORK_ACTIVITIES_SELECTION_TAG = "POMODORO_WORK_ACTIVITIES_SELECTION_TAG"
         private const val SCHEDULE_TAG_PREFIX = "POMODORO_SCHEDULE"

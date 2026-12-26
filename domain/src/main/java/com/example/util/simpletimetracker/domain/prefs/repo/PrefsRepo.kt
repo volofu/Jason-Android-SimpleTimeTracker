@@ -136,6 +136,21 @@ interface PrefsRepo {
     // Format: "tagId:numericValue" joined by ",", value can be empty.
     var pomodoroResumeTags: String
 
+    // Pomodoro is the main screen and time without an activity is counted as a delay.
+    var deskModeEnabled: Boolean
+
+    // When the delay before the next pomodoro started, 0 - no delay to account for.
+    var deskModeDelayStarted: Long
+
+    // Activity to start when desk mode is turned off, 0 - none.
+    var deskModeOffTypeId: Long
+
+    // If the activity above (or none) was already chosen.
+    var deskModeOffTypeChosen: Boolean
+
+    // Offer a breathing exercise when a pomodoro break starts.
+    var pomodoroBreathingEnabled: Boolean
+
     var showGoalsSeparately: Boolean
 
     var hideFinishedGoals: Boolean

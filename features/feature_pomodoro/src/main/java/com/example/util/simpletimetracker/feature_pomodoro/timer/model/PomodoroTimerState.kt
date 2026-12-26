@@ -4,16 +4,9 @@ data class PomodoroTimerState(
     val maxProgress: Int,
     val progress: Int,
     val timerUpdateMs: Long,
-    val durationState: DurationState,
+    // 24:59 or 1:24:59
+    val time: String,
     val currentCycleHint: String,
     // Not null in pause mode: 0 - white, 1 - red.
     val pauseBackgroundFraction: Float? = null,
-) {
-
-    data class DurationState(
-        val textHours: String,
-        val textMinutes: String,
-        val textSeconds: String,
-        val hoursIsVisible: Boolean,
-    )
-}
+)

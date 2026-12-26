@@ -4,6 +4,7 @@ import com.example.util.simpletimetracker.core.mapper.TimeMapper
 import com.example.util.simpletimetracker.core.repo.PermissionRepo
 import com.example.util.simpletimetracker.core.repo.ResourceRepo
 import com.example.util.simpletimetracker.domain.prefs.interactor.PrefsInteractor
+import com.example.util.simpletimetracker.domain.recordType.interactor.RecordTypeInteractor
 import com.example.util.simpletimetracker.feature_base_adapter.ViewHolderType
 import com.example.util.simpletimetracker.feature_base_adapter.hintBig.HintBigViewData
 import com.example.util.simpletimetracker.domain.daysOfWeek.model.DayOfWeek
@@ -26,6 +27,7 @@ class PomodoroSettingsViewDataInteractor @Inject constructor(
     private val permissionRepo: PermissionRepo,
     private val timeMapper: TimeMapper,
     private val pomodoroWorkScheduleMapper: PomodoroWorkScheduleMapper,
+    private val recordTypeInteractor: RecordTypeInteractor,
 ) {
 
     suspend fun execute(): List<ViewHolderType> {
@@ -109,6 +111,26 @@ class PomodoroSettingsViewDataInteractor @Inject constructor(
             title = resourceRepo.getString(R.string.pomodoro_settings_show_more_controls),
             subtitle = "",
             isChecked = prefsInteractor.getPomodoroShowMoreControls(),
+            bottomSpaceIsVisible = true,
+            dividerIsVisible = false,
+            backgroundIsVisible = false,
+        )
+
+        result += SettingsSelectorViewData(
+            block = SettingsBlock.PomodoroDeskModeOffActivity,
+            title = resourceRepo.getString(R.string.desk_mode_off_activity),
+            subtitle = resourceRepo.getString(R.string.desk_mode_off_activity_hint),
+            selectedValue = recordTypeInteractor.get(prefsInteractor.getDeskModeOffTypeId())?.name
+                ?: resourceRepo.getString(R.string.desk_mode_off_activity_none),
+            bottomSpaceIsVisible = true,
+            dividerIsVisible = false,
+            backgroundIsVisible = false,
+        )
+        result += SettingsCheckboxViewData(
+            block = SettingsBlock.PomodoroBreathing,
+            title = resourceRepo.getString(R.string.pomodoro_settings_breathing),
+            subtitle = resourceRepo.getString(R.string.pomodoro_settings_breathing_hint),
+            isChecked = prefsInteractor.getPomodoroBreathingEnabled(),
             bottomSpaceIsVisible = true,
             dividerIsVisible = false,
             backgroundIsVisible = false,

@@ -22,6 +22,7 @@ import com.example.util.simpletimetracker.feature_views.extension.getBitmapFromV
 import com.example.util.simpletimetracker.feature_views.extension.measureExactly
 import com.example.util.simpletimetracker.feature_views.viewData.ColorStyle
 import com.example.util.simpletimetracker.feature_views.viewData.RecordTypeIcon
+import com.example.util.simpletimetracker.feature_notification.pomodoro.breathing.PomodoroBreathingActivity
 import com.example.util.simpletimetracker.navigation.Router
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -67,7 +68,13 @@ class NotificationPomodoroManager @Inject constructor(
             PendingIntents.getFlags(),
         )
 
-        val channelId = getChannelId(params.cycleType)
+        // Buttons should be seen right when the break starts, so it is shown on top of other apps.
+        val showBreathing = params.breathingActions.isNotEmpty()
+        val channelId = if (showBreathing) {
+            NOTIFICATIONS_CHANNEL_ID_BREATHING
+        } else {
+            getChannelId(params.cycleType)
+        }
 
         return NotificationCompat.Builder(context, channelId)
             .setContentTitle(params.title)
@@ -76,9 +83,23 @@ class NotificationPomodoroManager @Inject constructor(
             .setContentIntent(contentIntent)
             .setCustomContentView(notificationLayout)
             .setStyle(NotificationCompat.DecoratedCustomViewStyle())
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setPriority(if (showBreathing) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT)
             .setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))
+            .apply { params.breathingActions.forEach { addAction(buildBreathingAction(it)) } }
             .build()
+    }
+
+    private fun buildBreathingAction(
+        action: NotificationPomodoroParams.BreathingAction,
+    ): NotificationCompat.Action {
+        val intent = PendingIntent.getActivity(
+            context,
+            // Different for every device, otherwise extras would be the same.
+            BREATHING_REQUEST_CODE + action.device.ordinal,
+            PomodoroBreathingActivity.getIntent(context, action.device),
+            PendingIntents.getFlags(),
+        )
+        return NotificationCompat.Action(0, action.title, intent)
     }
 
     private fun createAndroidNotificationChannels() {
@@ -98,6 +119,11 @@ class NotificationPomodoroManager @Inject constructor(
                     NOTIFICATIONS_CHANNEL_ID_LONG_BREAK,
                     NOTIFICATIONS_CHANNEL_NAME_LONG_BREAK,
                     NotificationManager.IMPORTANCE_DEFAULT,
+                ),
+                NotificationChannel(
+                    NOTIFICATIONS_CHANNEL_ID_BREATHING,
+                    NOTIFICATIONS_CHANNEL_NAME_BREATHING,
+                    NotificationManager.IMPORTANCE_HIGH,
                 ),
             )
             notificationManager.createNotificationChannels(channels)
@@ -136,6 +162,10 @@ class NotificationPomodoroManager @Inject constructor(
         private const val NOTIFICATIONS_CHANNEL_ID_LONG_BREAK = "POMODORO_LONG_BREAK"
         private const val NOTIFICATIONS_CHANNEL_NAME_LONG_BREAK = "Pomodoro Long Break"
 
+        private const val NOTIFICATIONS_CHANNEL_ID_BREATHING = "POMODORO_BREATHING"
+        private const val NOTIFICATIONS_CHANNEL_NAME_BREATHING = "Pomodoro Break with breathing exercise"
+
+        private const val BREATHING_REQUEST_CODE = 100
         private const val NOTIFICATION_TAG = "pomodoro_tag"
         private const val NOTIFICATION_ID = 0
     }

@@ -155,9 +155,10 @@ class ChangeRunningRecordViewModel @Inject constructor(
             typeId = extra.id,
             updateWidgets = false,
             updateNotificationSwitch = false,
-            checkPomodoroStop = extra.id != recordState.newTypeId,
+            checkPomodoroStop = false,
         )
         addRunningRecordMediator.addAfterChange(
+            prevTypeId = extra.id,
             typeId = recordState.newTypeId,
             timeStarted = recordState.newTimeStarted,
             comment = editorDelegate.commentSelectionViewModelDelegate.newComment,

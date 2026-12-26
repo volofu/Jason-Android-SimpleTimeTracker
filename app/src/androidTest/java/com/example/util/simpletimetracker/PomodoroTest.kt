@@ -13,6 +13,7 @@ import com.example.util.simpletimetracker.utils.clickOnViewWithText
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.runBlocking
 import org.hamcrest.CoreMatchers.allOf
+import org.hamcrest.CoreMatchers.startsWith
 import org.junit.Test
 import org.junit.runner.RunWith
 import com.example.util.simpletimetracker.core.R as coreR
@@ -31,6 +32,9 @@ class PomodoroTest : BaseUiTest() {
         super.setUp()
         runBlocking {
             prefsInteractor.setEnablePomodoroMode(true)
+            // Dialogs that are shown on stop and on break.
+            prefsInteractor.setDeskModeOffTypeChosen(true)
+            prefsInteractor.setPomodoroBreathingEnabled(false)
         }
     }
 
@@ -39,12 +43,7 @@ class PomodoroTest : BaseUiTest() {
         NavUtils.openPomodoro()
 
         // Hours not visible
-        checkViewIsNotDisplayed(allOf(withId(pomodoroR.id.tvPomodoroTimerHours)))
-        checkViewIsNotDisplayed(allOf(withId(pomodoroR.id.tvPomodoroTimerHoursLegend)))
-        checkViewIsDisplayed(allOf(withId(pomodoroR.id.tvPomodoroTimerMinutes), withText("25")))
-        checkViewIsDisplayed(allOf(withId(pomodoroR.id.tvPomodoroTimerMinutesLegend)))
-        checkViewIsDisplayed(allOf(withId(pomodoroR.id.tvPomodoroTimerSeconds), withText("00")))
-        checkViewIsDisplayed(allOf(withId(pomodoroR.id.tvPomodoroTimerSecondsLegend)))
+        checkTime("25:00")
 
         // Add hours
         NavUtils.openPomodoroSettings()
@@ -54,12 +53,7 @@ class PomodoroTest : BaseUiTest() {
         pressBack()
 
         // Hours visible
-        checkViewIsDisplayed(allOf(withId(pomodoroR.id.tvPomodoroTimerHours), withText("02")))
-        checkViewIsDisplayed(allOf(withId(pomodoroR.id.tvPomodoroTimerHoursLegend)))
-        checkViewIsDisplayed(allOf(withId(pomodoroR.id.tvPomodoroTimerMinutes), withText("50")))
-        checkViewIsDisplayed(allOf(withId(pomodoroR.id.tvPomodoroTimerMinutesLegend)))
-        checkViewIsDisplayed(allOf(withId(pomodoroR.id.tvPomodoroTimerSeconds), withText("00")))
-        checkViewIsDisplayed(allOf(withId(pomodoroR.id.tvPomodoroTimerSecondsLegend)))
+        checkTime("2:50:00")
     }
 
     @Test
@@ -75,7 +69,7 @@ class PomodoroTest : BaseUiTest() {
         clickOnViewWithText(coreR.string.duration_dialog_save)
         checkViewIsDisplayed(withText("25$secondString"))
         pressBack()
-        checkViewIsDisplayed(allOf(withId(pomodoroR.id.tvPomodoroTimerSeconds), withText("25")))
+        checkTime("00:25")
     }
 
     @Test
@@ -90,7 +84,7 @@ class PomodoroTest : BaseUiTest() {
         pressBack()
         clickOnViewWithId(pomodoroR.id.btnPomodoroStart)
         clickOnViewWithId(pomodoroR.id.btnPomodoroNext)
-        checkViewIsDisplayed(allOf(withId(pomodoroR.id.tvPomodoroTimerSeconds), withText("04")))
+        checkTimeStartsWith("00:04")
         clickOnViewWithId(pomodoroR.id.btnPomodoroStart)
     }
 
@@ -108,7 +102,7 @@ class PomodoroTest : BaseUiTest() {
         pressBack()
         clickOnViewWithId(pomodoroR.id.btnPomodoroStart)
         repeat(7) { clickOnViewWithId(pomodoroR.id.btnPomodoroNext) }
-        checkViewIsDisplayed(allOf(withId(pomodoroR.id.tvPomodoroTimerSeconds), withText("14")))
+        checkTimeStartsWith("00:14")
         clickOnViewWithId(pomodoroR.id.btnPomodoroStart)
     }
 
@@ -125,7 +119,7 @@ class PomodoroTest : BaseUiTest() {
         pressBack()
         clickOnViewWithId(pomodoroR.id.btnPomodoroStart)
         repeat(3) { clickOnViewWithId(pomodoroR.id.btnPomodoroNext) }
-        checkViewIsDisplayed(allOf(withId(pomodoroR.id.tvPomodoroTimerMinutes), withText("14")))
+        checkTimeStartsWith("14:")
         clickOnViewWithId(pomodoroR.id.btnPomodoroStart)
     }
 
@@ -220,7 +214,9 @@ class PomodoroTest : BaseUiTest() {
         checkViewIsNotDisplayed(withId(pomodoroR.id.btnPomodoroPrev))
         checkViewIsNotDisplayed(withId(pomodoroR.id.btnPomodoroPause))
 
+        // Stop also closes the screen.
         clickOnViewWithId(pomodoroR.id.btnPomodoroStart)
+        NavUtils.openPomodoro()
         checkViewIsNotDisplayed(withId(pomodoroR.id.btnPomodoroRestart))
         checkViewIsNotDisplayed(withId(pomodoroR.id.btnPomodoroNext))
         checkViewIsNotDisplayed(withId(pomodoroR.id.btnPomodoroPrev))
@@ -244,7 +240,9 @@ class PomodoroTest : BaseUiTest() {
         checkViewIsDisplayed(withId(pomodoroR.id.btnPomodoroPrev))
         checkViewIsDisplayed(withId(pomodoroR.id.btnPomodoroPause))
 
+        // Stop also closes the screen.
         clickOnViewWithId(pomodoroR.id.btnPomodoroStart)
+        NavUtils.openPomodoro()
         checkViewIsNotDisplayed(withId(pomodoroR.id.btnPomodoroRestart))
         checkViewIsNotDisplayed(withId(pomodoroR.id.btnPomodoroNext))
         checkViewIsNotDisplayed(withId(pomodoroR.id.btnPomodoroPrev))
@@ -336,9 +334,21 @@ class PomodoroTest : BaseUiTest() {
             } else {
                 clickOnViewWithId(pomodoroR.id.btnPomodoroNext)
             }
-            checkViewIsDisplayed(allOf(withId(pomodoroR.id.tvPomodoroTimerMinutes), withText(state.first)))
+            checkTimeStartsWith("${state.first}:")
             checkViewIsDisplayed(allOf(withId(pomodoroR.id.tvPomodoroCycleHint), withText(state.second)))
         }
-        if (stopAfter) clickOnViewWithId(pomodoroR.id.btnPomodoroStart)
+        if (stopAfter) {
+            // Stop closes the screen.
+            clickOnViewWithId(pomodoroR.id.btnPomodoroStart)
+            NavUtils.openPomodoro()
+        }
+    }
+
+    private fun checkTime(time: String) {
+        checkViewIsDisplayed(allOf(withId(pomodoroR.id.tvPomodoroTimerTime), withText(time)))
+    }
+
+    private fun checkTimeStartsWith(time: String) {
+        checkViewIsDisplayed(allOf(withId(pomodoroR.id.tvPomodoroTimerTime), withText(startsWith(time))))
     }
 }

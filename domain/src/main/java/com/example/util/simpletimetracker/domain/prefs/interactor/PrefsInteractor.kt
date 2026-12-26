@@ -592,6 +592,46 @@ class PrefsInteractor @Inject constructor(
         prefsRepo.pomodoroResumeTags = value
     }
 
+    suspend fun getDeskModeEnabled(): Boolean = withContext(Dispatchers.IO) {
+        prefsRepo.deskModeEnabled
+    }
+
+    suspend fun setDeskModeEnabled(value: Boolean) = withContext(Dispatchers.IO) {
+        prefsRepo.deskModeEnabled = value
+    }
+
+    suspend fun getDeskModeDelayStarted(): Long = withContext(Dispatchers.IO) {
+        prefsRepo.deskModeDelayStarted
+    }
+
+    suspend fun setDeskModeDelayStarted(value: Long) = withContext(Dispatchers.IO) {
+        prefsRepo.deskModeDelayStarted = value
+    }
+
+    suspend fun getDeskModeOffTypeId(): Long = withContext(Dispatchers.IO) {
+        prefsRepo.deskModeOffTypeId
+    }
+
+    suspend fun setDeskModeOffTypeId(value: Long) = withContext(Dispatchers.IO) {
+        prefsRepo.deskModeOffTypeId = value
+    }
+
+    suspend fun getDeskModeOffTypeChosen(): Boolean = withContext(Dispatchers.IO) {
+        prefsRepo.deskModeOffTypeChosen
+    }
+
+    suspend fun setDeskModeOffTypeChosen(value: Boolean) = withContext(Dispatchers.IO) {
+        prefsRepo.deskModeOffTypeChosen = value
+    }
+
+    suspend fun getPomodoroBreathingEnabled(): Boolean = withContext(Dispatchers.IO) {
+        prefsRepo.pomodoroBreathingEnabled
+    }
+
+    suspend fun setPomodoroBreathingEnabled(value: Boolean) = withContext(Dispatchers.IO) {
+        prefsRepo.pomodoroBreathingEnabled = value
+    }
+
     suspend fun getAllowMultipleActivityFilters(): Boolean = withContext(Dispatchers.IO) {
         prefsRepo.allowMultipleActivityFilters
     }

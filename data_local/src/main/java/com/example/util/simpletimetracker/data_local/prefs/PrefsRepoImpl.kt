@@ -272,6 +272,26 @@ class PrefsRepoImpl @Inject constructor(
         KEY_POMODORO_COUNT_UP_DURING_WORK_HOURS, true,
     )
 
+    override var deskModeEnabled: Boolean by prefs.delegate(
+        KEY_DESK_MODE_ENABLED, false,
+    )
+
+    override var deskModeDelayStarted: Long by prefs.delegate(
+        KEY_DESK_MODE_DELAY_STARTED, 0,
+    )
+
+    override var deskModeOffTypeId: Long by prefs.delegate(
+        KEY_DESK_MODE_OFF_TYPE_ID, 0,
+    )
+
+    override var deskModeOffTypeChosen: Boolean by prefs.delegate(
+        KEY_DESK_MODE_OFF_TYPE_CHOSEN, false,
+    )
+
+    override var pomodoroBreathingEnabled: Boolean by prefs.delegate(
+        KEY_POMODORO_BREATHING_ENABLED, true,
+    )
+
     override var pomodoroCycleLog: String by prefs.delegate(
         KEY_POMODORO_CYCLE_LOG, "",
     )
@@ -788,6 +808,9 @@ class PrefsRepoImpl @Inject constructor(
             remove(KEY_POMODORO_WORK_CATEGORIES)
             remove(KEY_POMODORO_PIE_INCLUDE_UNUTILIZED)
             remove(KEY_POMODORO_COUNT_UP_DURING_WORK_HOURS)
+            remove(KEY_DESK_MODE_OFF_TYPE_ID)
+            remove(KEY_DESK_MODE_OFF_TYPE_CHOSEN)
+            remove(KEY_POMODORO_BREATHING_ENABLED)
         }
     }
 
@@ -877,6 +900,11 @@ class PrefsRepoImpl @Inject constructor(
         const val KEY_POMODORO_WORK_CATEGORIES = "pomodoroWorkCategories"
         const val KEY_POMODORO_PIE_INCLUDE_UNUTILIZED = "pomodoroPieIncludeUnutilized"
         const val KEY_POMODORO_COUNT_UP_DURING_WORK_HOURS = "pomodoroCountUpDuringWorkHours"
+        private const val KEY_DESK_MODE_ENABLED = "deskModeEnabled"
+        private const val KEY_DESK_MODE_DELAY_STARTED = "deskModeDelayStarted"
+        const val KEY_DESK_MODE_OFF_TYPE_ID = "deskModeOffTypeId"
+        const val KEY_DESK_MODE_OFF_TYPE_CHOSEN = "deskModeOffTypeChosen"
+        const val KEY_POMODORO_BREATHING_ENABLED = "pomodoroBreathingEnabled"
         const val KEY_POMODORO_BREAK_CATEGORY_ID = "pomodoroBreakCategoryId"
         const val KEY_ALLOW_MULTIPLE_ACTIVITY_FILTERS = "allowMultipleActivityFilters"
         const val KEY_SHOW_CATEGORIES_AS_PREDEFINED_FILTERS = "showCategoriesAsPredefinedFilters"

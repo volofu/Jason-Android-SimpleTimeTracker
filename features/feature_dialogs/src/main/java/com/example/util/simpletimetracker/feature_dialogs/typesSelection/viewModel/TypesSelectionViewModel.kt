@@ -157,6 +157,15 @@ class TypesSelectionViewModel @Inject constructor(
         updateViewData()
     }
 
+    fun onSelectNoneClick() {
+        val result = TypesSelectionResult(
+            dataIds = emptyList(),
+            tagValues = emptyList(),
+            selectValueOnStartTagIds = emptyList(),
+        )
+        onDataSelected.set(result)
+    }
+
     fun onShowAllClick() {
         dataIdsSelected = viewDataCache.map(TypesSelectionCacheHolder::id)
         updateViewData()
@@ -232,6 +241,7 @@ class TypesSelectionViewModel @Inject constructor(
             showExcludedTypesButtonText = extra.showExcludedTypesButtonText
                 .takeUnless { excludedTypesRevealed }
                 .orEmpty(),
+            selectNoneButtonText = extra.selectNoneButtonText,
         )
     }
 

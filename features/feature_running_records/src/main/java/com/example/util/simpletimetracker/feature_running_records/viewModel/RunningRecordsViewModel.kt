@@ -8,6 +8,7 @@ import com.example.util.simpletimetracker.core.base.SingleLiveEvent
 import com.example.util.simpletimetracker.core.extension.set
 import com.example.util.simpletimetracker.core.extension.toPreview
 import com.example.util.simpletimetracker.core.extension.toParams
+import com.example.util.simpletimetracker.core.interactor.DeskModeOffInteractor
 import com.example.util.simpletimetracker.core.interactor.GetChangeRecordNavigationParamsInteractor
 import com.example.util.simpletimetracker.core.interactor.RecordRepeatInteractor
 import com.example.util.simpletimetracker.core.model.NavigationTab
@@ -16,6 +17,7 @@ import com.example.util.simpletimetracker.domain.activityFilter.interactor.Chang
 import com.example.util.simpletimetracker.domain.activityFilter.model.ActivityFilterType
 import com.example.util.simpletimetracker.domain.base.UNTRACKED_ITEM_ID
 import com.example.util.simpletimetracker.domain.darkMode.interactor.ThemeChangedInteractor
+import com.example.util.simpletimetracker.domain.deskMode.interactor.DeskModeInteractor
 import com.example.util.simpletimetracker.domain.extension.orZero
 import com.example.util.simpletimetracker.domain.pomodoro.interactor.GetPomodoroStateInteractor
 import com.example.util.simpletimetracker.domain.pomodoro.mapper.PomodoroWorkScheduleMapper
@@ -83,6 +85,8 @@ class RunningRecordsViewModel @Inject constructor(
     private val getPomodoroStateInteractor: GetPomodoroStateInteractor,
     private val pomodoroWorkWindowMapper: PomodoroWorkWindowMapper,
     private val pomodoroWorkScheduleMapper: PomodoroWorkScheduleMapper,
+    private val deskModeInteractor: DeskModeInteractor,
+    private val deskModeOffInteractor: DeskModeOffInteractor,
 ) : BaseViewModel() {
 
     override var delayDataLoad: Boolean = false
@@ -177,6 +181,20 @@ class RunningRecordsViewModel @Inject constructor(
     fun onPomodoroButtonClick() {
         delayDataLoad = true
         router.navigate(PomodoroParams)
+    }
+
+    fun onDeskModeChanged(enabled: Boolean) = viewModelScope.launch {
+        if (enabled) {
+            deskModeInteractor.enable()
+            onPomodoroButtonClick()
+        } else {
+            deskModeOffInteractor.turnOff(DESK_MODE_OWNER)
+            updateRunningRecords()
+        }
+    }
+
+    fun onDataSelected(tag: String?, dataIds: List<Long>) = viewModelScope.launch {
+        if (deskModeOffInteractor.onDataSelected(DESK_MODE_OWNER, tag, dataIds)) updateRunningRecords()
     }
 
     fun onSpecialRecordTypeClick(item: RunningRecordTypeSpecialViewData) {
@@ -486,7 +504,9 @@ class RunningRecordsViewModel @Inject constructor(
         val state = getPomodoroStateInteractor.execute()
         val isAutostart = typeId in prefsInteractor.getAutostartPomodoroActivities()
 
-        val needToOpen = if (isAutostart) {
+        val needToOpen = if (deskModeInteractor.isEnabled()) {
+            true
+        } else if (isAutostart) {
             state is GetPomodoroStateInteractor.State.Running
         } else {
             state is GetPomodoroStateInteractor.State.Stopped &&
@@ -631,6 +651,7 @@ class RunningRecordsViewModel @Inject constructor(
     companion object {
         private const val TIMER_UPDATE_MS = 1000L
         private const val COMPLETE_TYPE_ANIMATION_MS = 1000L
+        private const val DESK_MODE_OWNER = "RUNNING_RECORDS"
         private const val RETRO_MULTITASKING_HINT_TAG = "RETRO_MULTITASKING_HINT_TAG"
     }
 }

@@ -24,6 +24,8 @@ import com.example.util.simpletimetracker.feature_notification.activity.interact
 import com.example.util.simpletimetracker.feature_notification.activitySwitch.interactor.NotificationActivitySwitchInteractorImpl
 import com.example.util.simpletimetracker.feature_notification.goalTime.interactor.NotificationGoalCountInteractorImpl
 import com.example.util.simpletimetracker.feature_notification.goalTime.interactor.NotificationGoalRangeEndInteractorImpl
+import com.example.util.simpletimetracker.domain.pomodoro.interactor.PomodoroBreathingInteractor
+import com.example.util.simpletimetracker.feature_notification.pomodoro.breathing.PomodoroBreathingInteractorImpl
 import com.example.util.simpletimetracker.feature_notification.pomodoro.interactor.PomodoroCycleNotificationInteractorImpl
 import com.example.util.simpletimetracker.feature_notification.external.ActivityStartedStoppedBroadcastInteractorImpl
 import com.example.util.simpletimetracker.feature_notification.recordType.interactor.NotificationTypeInteractorImpl
@@ -64,6 +66,9 @@ interface NotificationModule {
 
     @Binds
     fun bindPomodoroCycleNotificationInteractor(impl: PomodoroCycleNotificationInteractorImpl): PomodoroCycleNotificationInteractor
+
+    @Binds
+    fun bindPomodoroBreathingInteractor(impl: PomodoroBreathingInteractorImpl): PomodoroBreathingInteractor
 
     @Binds
     fun bindNotificationActivitySwitchInteractor(impl: NotificationActivitySwitchInteractorImpl): NotificationActivitySwitchInteractor

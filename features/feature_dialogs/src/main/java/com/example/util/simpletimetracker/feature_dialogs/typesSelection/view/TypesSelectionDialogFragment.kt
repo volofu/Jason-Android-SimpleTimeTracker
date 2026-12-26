@@ -92,6 +92,7 @@ class TypesSelectionDialogFragment :
         btnTypesSelectionHideAll.setOnClick(viewModel::onHideAllClick)
         btnTypesSelectionSave.setOnClick(viewModel::onSaveClick)
         btnTypesSelectionShowExcluded.setOnClick(viewModel::onShowExcludedTypesClick)
+        btnTypesSelectionNone.setOnClick(viewModel::onSelectNoneClick)
     }
 
     override fun initViewModel(): Unit = with(viewModel) {
@@ -125,6 +126,8 @@ class TypesSelectionDialogFragment :
         containerTypesSelectionButtons.isVisible = data.isButtonsVisible
         btnTypesSelectionShowExcluded.isVisible = data.showExcludedTypesButtonText.isNotEmpty()
         btnTypesSelectionShowExcluded.text = data.showExcludedTypesButtonText
+        btnTypesSelectionNone.isVisible = data.selectNoneButtonText.isNotEmpty()
+        btnTypesSelectionNone.text = data.selectNoneButtonText
     }
 
     private fun onDataSelected(result: TypesSelectionResult) {

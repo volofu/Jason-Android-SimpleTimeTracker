@@ -53,6 +53,7 @@ const val ACTION_EXTERNAL_RESPONSE_COMMAND = "com.razeeman.util.simpletimetracke
 const val EVENT_STARTED_ACTIVITY = "com.razeeman.util.simpletimetracker.EVENT_STARTED_ACTIVITY"
 const val EVENT_STOPPED_ACTIVITY = "com.razeeman.util.simpletimetracker.EVENT_STOPPED_ACTIVITY"
 const val EVENT_COMPLETED_GOAL = "com.razeeman.util.simpletimetracker.EVENT_COMPLETED_GOAL"
+const val EVENT_POMODORO_BREATHING = "com.razeeman.util.simpletimetracker.EVENT_POMODORO_BREATHING"
 
 const val EXTRA_ACTIVITY_NAME = "extra_activity_name"
 const val EXTRA_CATEGORY_NAME = "extra_category_name"
@@ -61,6 +62,7 @@ const val EXTRA_RECORD_TAG_NAME = "extra_record_tag"
 const val EXTRA_RECORD_TYPE_NOTE = "extra_record_type_note"
 const val EXTRA_RECORD_TYPE_ICON = "extra_record_type_icon"
 const val EXTRA_RECORD_TIME_STARTED = "extra_record_time_started"
+const val EXTRA_POMODORO_BREATHING_DEVICE = "extra_device"
 const val EXTRA_RECORD_TIME_ENDED = "extra_record_time_ended"
 const val EXTRA_RECORD_COMMENT_MODE = "extra_record_comment_mode" // set, append, prefix
 const val EXTRA_FIND_RECORD_MODE = "extra_find_record_mode" // current_or_last, current, last

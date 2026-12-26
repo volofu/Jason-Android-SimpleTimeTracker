@@ -2,6 +2,8 @@ package com.example.util.simpletimetracker.feature_notification.pomodoro.interac
 
 import com.example.util.simpletimetracker.core.repo.ResourceRepo
 import com.example.util.simpletimetracker.domain.pomodoro.interactor.GetPomodoroSettingsInteractor
+import com.example.util.simpletimetracker.domain.pomodoro.model.PomodoroBreathingDevice
+import com.example.util.simpletimetracker.domain.pomodoro.model.PomodoroCycleType
 import com.example.util.simpletimetracker.domain.prefs.interactor.PrefsInteractor
 import com.example.util.simpletimetracker.feature_notification.R
 import com.example.util.simpletimetracker.feature_notification.pomodoro.manager.NotificationPomodoroManager
@@ -30,6 +32,24 @@ class ShowPomodoroNotificationInteractor @Inject constructor(
             ),
             cycleType = cycleType,
             isDarkTheme = prefsInteractor.getDarkMode(),
+            breathingActions = getBreathingActions(cycleType),
         ).let(manager::show)
+    }
+
+    private suspend fun getBreathingActions(
+        cycleType: PomodoroCycleType,
+    ): List<NotificationPomodoroParams.BreathingAction> {
+        if (cycleType is PomodoroCycleType.Focus) return emptyList()
+        if (!prefsInteractor.getPomodoroBreathingEnabled()) return emptyList()
+        return listOf(
+            NotificationPomodoroParams.BreathingAction(
+                title = resourceRepo.getString(R.string.pomodoro_breathing_notification_phone),
+                device = PomodoroBreathingDevice.PHONE,
+            ),
+            NotificationPomodoroParams.BreathingAction(
+                title = resourceRepo.getString(R.string.pomodoro_breathing_notification_watch),
+                device = PomodoroBreathingDevice.WATCH,
+            ),
+        )
     }
 }

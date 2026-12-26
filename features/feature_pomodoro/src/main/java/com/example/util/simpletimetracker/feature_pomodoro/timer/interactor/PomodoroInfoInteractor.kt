@@ -5,7 +5,10 @@ import com.example.util.simpletimetracker.core.repo.ResourceRepo
 import com.example.util.simpletimetracker.domain.category.interactor.CategoryInteractor
 import com.example.util.simpletimetracker.domain.category.interactor.RecordTypeCategoryInteractor
 import com.example.util.simpletimetracker.domain.base.CurrentTimestampProvider
+import com.example.util.simpletimetracker.domain.deskMode.interactor.DeskModeInteractor
+import com.example.util.simpletimetracker.domain.pomodoro.interactor.GetPomodoroSettingsInteractor
 import com.example.util.simpletimetracker.domain.pomodoro.interactor.GetPomodoroStateInteractor
+import com.example.util.simpletimetracker.domain.pomodoro.interactor.PomodoroBreakCategoryInteractor
 import com.example.util.simpletimetracker.domain.pomodoro.interactor.PomodoroResumeTargetInteractor
 import com.example.util.simpletimetracker.domain.pomodoro.mapper.PomodoroEntryTimeMapper
 import com.example.util.simpletimetracker.domain.pomodoro.mapper.PomodoroTrackedTimeMapper
@@ -16,6 +19,7 @@ import com.example.util.simpletimetracker.domain.record.interactor.RecordInterac
 import com.example.util.simpletimetracker.domain.record.interactor.RunningRecordInteractor
 import com.example.util.simpletimetracker.domain.record.model.Range
 import com.example.util.simpletimetracker.domain.recordType.interactor.RecordTypeInteractor
+import com.example.util.simpletimetracker.domain.recordType.model.RecordType
 import com.example.util.simpletimetracker.domain.statistics.model.RangeLength
 import com.example.util.simpletimetracker.feature_pomodoro.R
 import com.example.util.simpletimetracker.feature_pomodoro.timer.model.PomodoroInfo
@@ -38,6 +42,9 @@ class PomodoroInfoInteractor @Inject constructor(
     private val recordTypeCategoryInteractor: RecordTypeCategoryInteractor,
     private val resourceRepo: ResourceRepo,
     private val pomodoroStatsInteractor: PomodoroStatsInteractor,
+    private val deskModeInteractor: DeskModeInteractor,
+    private val pomodoroBreakCategoryInteractor: PomodoroBreakCategoryInteractor,
+    private val getPomodoroSettingsInteractor: GetPomodoroSettingsInteractor,
 ) {
 
     suspend fun execute(): PomodoroInfo {
@@ -53,8 +60,11 @@ class PomodoroInfoInteractor @Inject constructor(
         val runningRecords = runningRecordInteractor.getAll()
         // If several activities are running (multitasking), show the one started last.
         val activeRunning = runningRecords.maxByOrNull { it.timeStarted }
+        val isDeskMode = deskModeInteractor.isEnabled()
+        val delay = deskModeInteractor.getDelay()
         // Otherwise (paused or stopped) show what will be resumed by play.
-        val lastRecord = if (activeRunning == null) recordInteractor.getPrev(now) else null
+        // In desk mode there is nothing to resume, activity is always chosen.
+        val lastRecord = if (activeRunning == null && delay == null) recordInteractor.getPrev(now) else null
         val activeTypeId = activeRunning?.id ?: lastRecord?.typeId
         val activity = activeTypeId?.let {
             PomodoroInfo.Activity(
@@ -122,6 +132,11 @@ class PomodoroInfoInteractor @Inject constructor(
         val workIntervals = groupIntervals.flatMap { it.second }
 
         return PomodoroInfo(
+            isDarkTheme = prefsInteractor.getDarkMode(),
+            isDeskMode = isDeskMode,
+            delay = delay,
+            quickPicks = if (delay != null) loadQuickPicks(allIntervals) else emptyList(),
+            settings = getPomodoroSettingsInteractor.execute(),
             activity = activity,
             pausedActivity = pausedActivity,
             entry = entry,
@@ -136,6 +151,24 @@ class PomodoroInfoInteractor @Inject constructor(
             dayWindowMs = pomodoroWorkWindowMapper.mapElapsed(dayRange, now, startOfDayShift, schedule),
             weekWindowMs = pomodoroWorkWindowMapper.mapElapsed(weekRange, now, startOfDayShift, schedule),
         )
+    }
+
+    // Activities that were tracked last, the most recent first.
+    private suspend fun loadQuickPicks(
+        intervals: List<Pair<Long, Range>>,
+    ): List<RecordType> {
+        val excluded = pomodoroBreakCategoryInteractor.getBreakTypeIds() +
+            prefsInteractor.getDeskModeOffTypeId()
+        val types = recordTypeInteractor.getAll()
+            // Activities with default duration can't be tracked by timer.
+            .filter { !it.hidden && it.defaultDuration == 0L && it.id !in excluded }
+        val lastTracked = intervals
+            .groupBy({ it.first }, { it.second.timeEnded })
+            .mapValues { (_, ended) -> ended.max() }
+        return types
+            // Sort is stable, not tracked ones are in the default order.
+            .sortedByDescending { lastTracked[it.id] ?: 0L }
+            .take(QUICK_PICKS_COUNT)
     }
 
     /**
@@ -182,4 +215,8 @@ class PomodoroInfoInteractor @Inject constructor(
 
     private suspend fun RecordInteractor.getFromRange(range: Range) =
         getWithParams(RecordInteractor.GetParam.FromRange(range))
+
+    companion object {
+        private const val QUICK_PICKS_COUNT = 6
+    }
 }

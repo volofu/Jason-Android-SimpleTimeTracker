@@ -691,13 +691,11 @@ Example:<br/>
     <string name="pomodoro_button_paused">Paused</string>
     <string name="pomodoro_info_no_activity">No activity</string>
     <string name="pomodoro_info_no_comment">No comment</string>
-    <string name="pomodoro_info_not_running">Not running</string>
     <string name="pomodoro_info_total">Total</string>
     <string name="pomodoro_info_pause">Pause</string>
     <string name="pomodoro_info_today">Today</string>
     <string name="pomodoro_info_week">Week</string>
     <string name="pomodoro_info_all_activities">All activities</string>
-    <string name="pomodoro_info_work_ratio">Worked vs. work hours</string>
     <string name="pomodoro_info_other_work">Other work</string>
     <string name="pomodoro_info_elapsed">Elapsed</string>
     <string name="pomodoro_info_paused_comment">Paused comment: %1$s</string>
@@ -705,12 +703,10 @@ Example:<br/>
     <string name="pomodoro_break_select_title">Time for a break</string>
     <string name="pomodoro_break_show_all">Show all activities</string>
     <string name="pomodoro_info_expand">Show all statistics</string>
-    <string name="pomodoro_info_collapse">Back</string>
     <string name="pomodoro_info_pomodoros">Pomodoros completed</string>
     <string name="pomodoro_info_short_breaks">Short breaks taken</string>
     <string name="pomodoro_info_long_breaks">Long breaks taken</string>
     <string name="pomodoro_info_break_skipped">Break time skipped</string>
-    <string name="pomodoro_info_break_skipped_ratio">Skipped of allotted break time</string>
     <string name="pomodoro_settings_work_activities">Work activities</string>
     <string name="pomodoro_settings_work_categories">Work categories</string>
     <string name="pomodoro_settings_work_none">Not set, all activities</string>
@@ -725,6 +721,37 @@ Example:<br/>
     <string name="pomodoro_settings_work_hours_mixed">...</string>
     <string name="pomodoro_settings_periods_until_long_break">Periods until long break</string>
     <string name="pomodoro_settings_show_more_controls">Show more controls</string>
+    <string name="pomodoro_info_collapse_stats">Show less</string>
+    <string name="pomodoro_info_breaks_taken">Break time taken</string>
+    <string name="pomodoro_info_of">%1$s of %2$s</string>
+    <string name="pomodoro_info_work_hours">%1$s of %2$s work hours</string>
+    <string name="pomodoro_info_worked">%1$s worked</string>
+    <string name="pomodoro_status_good">Winning</string>
+    <string name="pomodoro_status_warning">Slipping</string>
+    <string name="pomodoro_status_critical">Slacking</string>
+    <string name="pomodoro_status_none">No work hours yet</string>
+    <string name="pomodoro_switch_activity">Switch activity</string>
+    <string name="pomodoro_breathing_title">Breathing exercise</string>
+    <string name="pomodoro_breathing_message">Break started. Where do you want to breathe?</string>
+    <string name="pomodoro_breathing_phone">Phone</string>
+    <string name="pomodoro_breathing_watch">Watch</string>
+    <string name="pomodoro_breathing_notification_phone">Breathe: phone</string>
+    <string name="pomodoro_breathing_notification_watch">Breathe: watch</string>
+    <string name="pomodoro_settings_breathing">Breathing exercise on breaks</string>
+    <string name="pomodoro_settings_breathing_hint">Offer to start a breathing exercise on the phone or watch when a break starts</string>
+
+    <!--  Desk mode  -->
+    <string name="desk_mode_title">Desk mode</string>
+    <string name="desk_mode_delay_hint">Delaying</string>
+    <string name="desk_mode_nothing_tracked">Nothing is tracked</string>
+    <string name="desk_mode_choose_activity">Choose an activity to start a pomodoro</string>
+    <string name="desk_mode_more_activities">More…</string>
+    <string name="desk_mode_delay_reason_title">What did you spend %1$s on?</string>
+    <string name="desk_mode_delay_reason_subtitle">Pomodoro starts right after you choose</string>
+    <string name="desk_mode_off_activity">Activity after Desk mode</string>
+    <string name="desk_mode_off_activity_hint">Starts automatically when Desk mode is turned off</string>
+    <string name="desk_mode_off_activity_dialog_hint">Starts automatically every time Desk mode is turned off. Can be changed in the pomodoro settings.</string>
+    <string name="desk_mode_off_activity_none">None</string>
 
     <!--  Retroactive tracking mode  -->
     <string name="retroactive_tracking_mode_hint">Select what you have been doing</string>

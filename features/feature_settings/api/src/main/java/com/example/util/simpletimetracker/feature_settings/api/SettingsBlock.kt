@@ -151,6 +151,8 @@ enum class SettingsBlock {
     PomodoroWorkActivities,
     PomodoroWorkCategories,
     PomodoroCountUp,
+    PomodoroDeskModeOffActivity,
+    PomodoroBreathing,
     PomodoroScheduleWeekdaysStart,
     PomodoroScheduleWeekdaysEnd,
     PomodoroScheduleWeekendStart,

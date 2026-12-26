@@ -7,6 +7,7 @@ import com.example.util.simpletimetracker.domain.notifications.interactor.Activi
 import com.example.util.simpletimetracker.domain.notifications.interactor.NotificationGoalCountInteractor
 import com.example.util.simpletimetracker.domain.notifications.interactor.UpdateExternalViewsInteractor
 import com.example.util.simpletimetracker.domain.pomodoro.interactor.PomodoroStartInteractor
+import com.example.util.simpletimetracker.domain.pomodoro.interactor.PomodoroStopInteractor
 import com.example.util.simpletimetracker.domain.prefs.interactor.PrefsInteractor
 import com.example.util.simpletimetracker.domain.record.model.Record
 import com.example.util.simpletimetracker.domain.record.model.RecordBase
@@ -29,6 +30,7 @@ class AddRunningRecordMediator @Inject constructor(
     private val activityStartedStoppedBroadcastInteractor: ActivityStartedStoppedBroadcastInteractor,
     private val shouldShowRecordDataSelectionInteractor: ShouldShowRecordDataSelectionInteractor,
     private val pomodoroStartInteractor: PomodoroStartInteractor,
+    private val pomodoroStopInteractor: PomodoroStopInteractor,
     private val processRulesInteractor: ProcessRulesInteractor,
     private val updateExternalViewsInteractor: UpdateExternalViewsInteractor,
     private val currentTimestampProvider: CurrentTimestampProvider,
@@ -94,7 +96,7 @@ class AddRunningRecordMediator @Inject constructor(
         val isMultitaskingAllowedByDefault = prefsInteractor.getAllowMultitasking()
         val isMultitaskingAllowed = rulesResult.isMultitaskingAllowed.getValueOrNull()
             ?: isMultitaskingAllowedByDefault
-        processMultitasking(
+        val stoppedTypeIds = processMultitasking(
             typeId = typeId,
             isMultitaskingAllowed = isMultitaskingAllowed,
             disallowOnlyPreviousTypeIds = rulesResult.disallowOnlyPreviousTypeIds,
@@ -135,6 +137,9 @@ class AddRunningRecordMediator @Inject constructor(
         } else {
             addInternal(startParams, checkDefaultDuration)
         }
+        // Checked only now, when new activity is already running. Otherwise switching activities
+        // would look like a stop, and pomodoro would start again from the beginning.
+        stoppedTypeIds.forEach { pomodoroStopInteractor.checkAndStop(it) }
         // Show goal count only on timer start, otherwise it would show on change also.
         notificationGoalCountInteractor.checkAndShow(typeId)
         if (!retroactiveTrackingMode) {
@@ -145,7 +150,9 @@ class AddRunningRecordMediator @Inject constructor(
     // Used separately only for changing running activity,
     // due to some poor (probably) decisions id of running record is it's type id,
     // so if type is changed - need to remove old and add new data.
+    // Remove the old one with checkPomodoroStop = false, it is checked here after the change.
     suspend fun addAfterChange(
+        prevTypeId: Long,
         typeId: Long,
         timeStarted: Long,
         comment: String,
@@ -165,6 +172,7 @@ class AddRunningRecordMediator @Inject constructor(
             ),
             checkDefaultDuration = false,
         )
+        if (prevTypeId != typeId) pomodoroStopInteractor.checkAndStop(prevTypeId)
     }
 
     private suspend fun addInternal(
@@ -279,13 +287,14 @@ class AddRunningRecordMediator @Inject constructor(
         )
     }
 
+    // Returns ids of stopped activities.
     private suspend fun processMultitasking(
         typeId: Long,
         isMultitaskingAllowed: Boolean,
         disallowOnlyPreviousTypeIds: Set<Long>,
         splitTime: Long,
         requestId: String?,
-    ) {
+    ): List<Long> {
         // Stop running records if multitasking is disabled.
         if (!isMultitaskingAllowed) {
             // Widgets will update on adding.
@@ -306,9 +315,12 @@ class AddRunningRecordMediator @Inject constructor(
                         updateNotificationSwitch = false,
                         timeEnded = splitTime,
                         requestId = requestId,
+                        checkPomodoroStop = false,
                     )
                 }
+            return recordsToStop.map { it.id }
         }
+        return emptyList()
     }
 
     private suspend fun processRetroactiveMultitasking(

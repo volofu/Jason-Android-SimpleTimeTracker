@@ -5,7 +5,10 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.example.util.simpletimetracker.core.base.BaseViewModel
 import com.example.util.simpletimetracker.core.extension.set
+import com.example.util.simpletimetracker.core.interactor.DeskModeOffInteractor
+import com.example.util.simpletimetracker.core.mapper.TimeMapper
 import com.example.util.simpletimetracker.core.repo.ResourceRepo
+import com.example.util.simpletimetracker.domain.deskMode.interactor.DeskModeInteractor
 import com.example.util.simpletimetracker.domain.record.interactor.AddRunningRecordMediator
 import com.example.util.simpletimetracker.domain.record.interactor.RecordInteractor
 import com.example.util.simpletimetracker.domain.record.interactor.RemoveRunningRecordMediator
@@ -16,14 +19,15 @@ import com.example.util.simpletimetracker.domain.pomodoro.interactor.GetPomodoro
 import com.example.util.simpletimetracker.domain.pomodoro.interactor.PomodoroNextCycleInteractor
 import com.example.util.simpletimetracker.domain.pomodoro.interactor.PomodoroPauseInteractor
 import com.example.util.simpletimetracker.domain.pomodoro.interactor.PomodoroBreakCategoryInteractor
+import com.example.util.simpletimetracker.domain.pomodoro.interactor.PomodoroBreathingInteractor
 import com.example.util.simpletimetracker.domain.pomodoro.interactor.PomodoroResumeTargetInteractor
 import com.example.util.simpletimetracker.domain.pomodoro.mapper.PomodoroCycleSequenceMapper
+import com.example.util.simpletimetracker.domain.pomodoro.model.PomodoroBreathingDevice
 import com.example.util.simpletimetracker.domain.pomodoro.model.PomodoroCycleType
 import com.example.util.simpletimetracker.domain.recordType.interactor.RecordTypeInteractor
 import com.example.util.simpletimetracker.domain.pomodoro.interactor.PomodoroRestartCycleInteractor
 import com.example.util.simpletimetracker.domain.prefs.interactor.PrefsInteractor
 import com.example.util.simpletimetracker.domain.pomodoro.interactor.PomodoroStartInteractor
-import com.example.util.simpletimetracker.domain.pomodoro.interactor.PomodoroStopInteractor
 import com.example.util.simpletimetracker.feature_pomodoro.R
 import com.example.util.simpletimetracker.feature_pomodoro.timer.interactor.PomodoroInfoInteractor
 import com.example.util.simpletimetracker.feature_pomodoro.timer.mapper.PomodoroViewDataMapper
@@ -35,12 +39,14 @@ import com.example.util.simpletimetracker.navigation.Router
 import com.example.util.simpletimetracker.navigation.params.screen.ChangeRunningRecordFromPomodoroParams
 import com.example.util.simpletimetracker.navigation.params.screen.ChangeRunningRecordParams
 import com.example.util.simpletimetracker.navigation.params.screen.PomodoroSettingsParams
+import com.example.util.simpletimetracker.navigation.params.screen.StandardDialogParams
 import com.example.util.simpletimetracker.navigation.params.screen.TypesSelectionDialogParams
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 @HiltViewModel
@@ -49,7 +55,6 @@ class PomodoroViewModel @Inject constructor(
     private val pomodoroViewDataMapper: PomodoroViewDataMapper,
     private val prefsInteractor: PrefsInteractor,
     private val pomodoroStartInteractor: PomodoroStartInteractor,
-    private val pomodoroStopInteractor: PomodoroStopInteractor,
     private val pomodoroNextCycleInteractor: PomodoroNextCycleInteractor,
     private val pomodoroRestartCycleInteractor: PomodoroRestartCycleInteractor,
     private val pomodoroPauseInteractor: PomodoroPauseInteractor,
@@ -65,6 +70,10 @@ class PomodoroViewModel @Inject constructor(
     private val pomodoroBreakCategoryInteractor: PomodoroBreakCategoryInteractor,
     private val pomodoroCycleSequenceMapper: PomodoroCycleSequenceMapper,
     private val recordTypeInteractor: RecordTypeInteractor,
+    private val deskModeInteractor: DeskModeInteractor,
+    private val deskModeOffInteractor: DeskModeOffInteractor,
+    private val pomodoroBreathingInteractor: PomodoroBreathingInteractor,
+    private val timeMapper: TimeMapper,
 ) : BaseViewModel() {
 
     val buttonState: LiveData<PomodoroButtonState> = MutableLiveData()
@@ -80,6 +89,11 @@ class PomodoroViewModel @Inject constructor(
 
     // Break is offered once, this is when its cycle started.
     private var lastBreakPromptKey: Long? = null
+
+    // Same for the activity started not from this screen.
+    private var lastStartedOutsideKey: Long? = null
+
+    private var currentDelay: DeskModeInteractor.Delay? = null
 
     fun onVisible() {
         startUpdate()
@@ -105,15 +119,24 @@ class PomodoroViewModel @Inject constructor(
         router.navigate(PomodoroSettingsParams)
     }
 
+    // Stop ends the work session: nothing should be tracked after it,
+    // except of the activity that is set for the time outside of desk mode.
     fun onStartStopClicked() = viewModelScope.launch {
         val state = getPomodoroStateInteractor.execute()
         when (state) {
-            is GetPomodoroStateInteractor.State.Running -> pomodoroStopInteractor.stop()
+            is GetPomodoroStateInteractor.State.Running -> {
+                turnOffDeskMode()
+                return@launch
+            }
             is GetPomodoroStateInteractor.State.Paused -> {
                 resumeAfterPause()
                 pomodoroPauseInteractor.startAfterPause()
             }
             is GetPomodoroStateInteractor.State.Stopped -> {
+                if (deskModeInteractor.isEnabled()) {
+                    startInDeskMode()
+                    return@launch
+                }
                 resumeLastActivityIfNoneRunning()
                 // Activity start could have started pomodoro by itself.
                 if (getPomodoroStateInteractor.execute() is GetPomodoroStateInteractor.State.Stopped) {
@@ -121,15 +144,48 @@ class PomodoroViewModel @Inject constructor(
                 }
             }
         }
-        updateButtonState()
-        updateTimerState()
-        updateInfoState()
+        updateState()
+    }
+
+    fun onDeskModeChanged(enabled: Boolean) = viewModelScope.launch {
+        if (enabled == deskModeInteractor.isEnabled()) return@launch
+        if (enabled) {
+            deskModeInteractor.enable()
+            updateState()
+        } else {
+            turnOffDeskMode()
+        }
+    }
+
+    fun onQuickPickClicked(typeId: Long) = viewModelScope.launch {
+        startFocus(typeId)
+    }
+
+    fun onQuickPickMoreClicked() {
+        showFocusActivitySelection()
+    }
+
+    fun onSwitchActivityClicked() = viewModelScope.launch {
+        val isStopped = getPomodoroStateInteractor.execute() is GetPomodoroStateInteractor.State.Stopped
+        if (isStopped && deskModeInteractor.isEnabled()) {
+            showFocusActivitySelection()
+        } else {
+            showActivitySelection(
+                tag = SWITCH_ACTIVITY_SELECTION_TAG,
+                title = resourceRepo.getString(R.string.pomodoro_switch_activity),
+                excludedTypeId = getActiveRunningRecord()?.id,
+            )
+        }
     }
 
     fun onRestartClicked() = viewModelScope.launch {
-        pomodoroRestartCycleInteractor.execute()
+        if (deskModeInteractor.isEnabled()) {
+            deskModeInteractor.restart()
+        } else {
+            pomodoroRestartCycleInteractor.execute()
+        }
         resetAnimation()
-        updateTimerState()
+        updateState()
     }
 
     // Pause means that current activity is not being focused on anymore:
@@ -155,18 +211,45 @@ class PomodoroViewModel @Inject constructor(
         } else {
             pomodoroResumeTargetInteractor.clear()
         }
-        updateButtonState()
-        updateTimerState()
-        updateInfoState()
-        showActivitySelection(excludedTypeId = runningRecord?.id)
+        updateState()
+        showActivitySelection(
+            tag = PAUSE_ACTIVITY_SELECTION_TAG,
+            title = resourceRepo.getString(R.string.change_record_message_choose_type),
+            excludedTypeId = runningRecord?.id,
+        )
     }
 
-    fun onDataSelected(tag: String?, dataIds: List<Long>) {
-        val typeId = dataIds.firstOrNull() ?: return
-        when (tag) {
-            PAUSE_ACTIVITY_SELECTION_TAG -> viewModelScope.launch { startPauseActivity(typeId) }
-            BREAK_ACTIVITY_SELECTION_TAG -> viewModelScope.launch { startBreakActivity(typeId) }
+    fun onDataSelected(tag: String, dataIds: List<Long>) = viewModelScope.launch {
+        // Otherwise the next screen would be opened under the dialog that is still closing.
+        delay(DIALOG_CLOSE_MS)
+        if (deskModeOffInteractor.onDataSelected(DESK_MODE_OWNER, tag, dataIds)) {
+            router.back()
+            return@launch
         }
+        val typeId = dataIds.firstOrNull() ?: return@launch
+        when {
+            tag == PAUSE_ACTIVITY_SELECTION_TAG -> startPauseActivity(typeId)
+            tag == BREAK_ACTIVITY_SELECTION_TAG -> startBreakActivity(typeId)
+            tag == FOCUS_ACTIVITY_SELECTION_TAG -> startFocus(typeId)
+            tag == SWITCH_ACTIVITY_SELECTION_TAG -> {
+                deskModeInteractor.switchActivity(typeId)
+                updateState()
+            }
+            tag.startsWith(DELAY_REASON_SELECTION_TAG) -> {
+                val focusTypeId = tag.removePrefix(DELAY_REASON_SELECTION_TAG).toLongOrNull()
+                    ?: return@launch
+                deskModeInteractor.saveDelay(typeId)
+                startFocus(focusTypeId)
+            }
+        }
+    }
+
+    fun onPositiveClick(tag: String?) {
+        if (tag == BREATHING_DIALOG_TAG) pomodoroBreathingInteractor.start(PomodoroBreathingDevice.PHONE)
+    }
+
+    fun onNegativeClick(tag: String?) {
+        if (tag == BREATHING_DIALOG_TAG) pomodoroBreathingInteractor.start(PomodoroBreathingDevice.WATCH)
     }
 
     fun onEditEntryClicked() = viewModelScope.launch {
@@ -240,11 +323,50 @@ class PomodoroViewModel @Inject constructor(
         pomodoroResumeTargetInteractor.clear()
     }
 
-    private fun showActivitySelection(excludedTypeId: Long?) {
+    private suspend fun turnOffDeskMode() {
+        val isFinished = deskModeOffInteractor.turnOff(DESK_MODE_OWNER)
+        updateState()
+        if (isFinished) router.back()
+    }
+
+    private suspend fun startInDeskMode() {
+        val runningTypeId = getActiveRunningRecord()?.id
+        if (runningTypeId != null) startFocus(runningTypeId) else showFocusActivitySelection()
+    }
+
+    // It should be known what the delay was spent on, otherwise pomodoro is not started.
+    private suspend fun startFocus(typeId: Long) {
+        if (!deskModeInteractor.startFocus(typeId)) showDelayReasonSelection(typeId)
+        updateState()
+    }
+
+    private suspend fun showDelayReasonSelection(focusTypeId: Long) {
+        val delay = deskModeInteractor.getDelay() ?: return
+        val duration = timeMapper.formatDuration(TimeUnit.MILLISECONDS.toSeconds(delay.durationMs))
+        showActivitySelection(
+            tag = DELAY_REASON_SELECTION_TAG + focusTypeId,
+            title = resourceRepo.getString(R.string.desk_mode_delay_reason_title, duration),
+            subtitle = resourceRepo.getString(R.string.desk_mode_delay_reason_subtitle),
+        )
+    }
+
+    private fun showFocusActivitySelection() {
+        showActivitySelection(
+            tag = FOCUS_ACTIVITY_SELECTION_TAG,
+            title = resourceRepo.getString(R.string.desk_mode_choose_activity),
+        )
+    }
+
+    private fun showActivitySelection(
+        tag: String,
+        title: String,
+        subtitle: String = "",
+        excludedTypeId: Long? = null,
+    ) {
         TypesSelectionDialogParams(
-            tag = PAUSE_ACTIVITY_SELECTION_TAG,
-            title = resourceRepo.getString(R.string.change_record_message_choose_type),
-            subtitle = "",
+            tag = tag,
+            title = title,
+            subtitle = subtitle,
             type = TypesSelectionDialogParams.Type.Activity,
             selectedTypeIds = emptyList(),
             selectedTagValues = emptyList(),
@@ -274,9 +396,7 @@ class PomodoroViewModel @Inject constructor(
                 },
             )
         }
-        updateButtonState()
-        updateTimerState()
-        updateInfoState()
+        updateState()
     }
 
     private suspend fun getCurrentCycleType(): PomodoroCycleType? {
@@ -302,6 +422,33 @@ class PomodoroViewModel @Inject constructor(
         if (key == lastBreakPromptKey) return
         lastBreakPromptKey = key
 
+        showBreakActivitySelection()
+        // On top of the activities, because it is relevant only when the break starts.
+        val isJustStarted = virtualNow - cycle.startMs < BREATHING_PROMPT_PERIOD_MS
+        if (isJustStarted && prefsInteractor.getPomodoroBreathingEnabled()) showBreathingDialog()
+    }
+
+    private fun showBreathingDialog() {
+        StandardDialogParams(
+            tag = BREATHING_DIALOG_TAG,
+            title = resourceRepo.getString(R.string.pomodoro_breathing_title),
+            message = resourceRepo.getString(R.string.pomodoro_breathing_message),
+            btnPositive = resourceRepo.getString(R.string.pomodoro_breathing_phone),
+            btnNegative = resourceRepo.getString(R.string.pomodoro_breathing_watch),
+        ).let(router::navigate)
+    }
+
+    // Activity can be started not from this screen, for example from a widget.
+    // Pomodoro should start with it, but only after the delay is explained.
+    private suspend fun checkStartedOutside() {
+        val delay = deskModeInteractor.getDelay() ?: return
+        val running = getActiveRunningRecord() ?: return
+        if (running.timeStarted == lastStartedOutsideKey) return
+        lastStartedOutsideKey = running.timeStarted
+        if (delay.endedMs != null) startFocus(running.id)
+    }
+
+    private suspend fun showBreakActivitySelection() {
         val breakTypeIds = pomodoroBreakCategoryInteractor.getBreakTypeIds()
         // Nothing to offer if no activity is assigned to the break category.
         if (breakTypeIds.isEmpty()) return
@@ -393,12 +540,20 @@ class PomodoroViewModel @Inject constructor(
         infoJob?.cancel()
     }
 
+    private suspend fun updateState() {
+        // Timer depends on the info.
+        updateInfoState()
+        updateButtonState()
+        updateTimerState()
+    }
+
     private fun startInfoUpdate() {
         infoJob?.cancel()
         infoJob = viewModelScope.launch {
             while (isActive) {
                 updateInfoState()
                 checkBreakPrompt()
+                checkStartedOutside()
                 delay(INFO_UPDATE_MS)
             }
         }
@@ -407,6 +562,7 @@ class PomodoroViewModel @Inject constructor(
     private suspend fun updateInfoState() {
         val info = pomodoroInfoInteractor.execute()
         countUp = info.countUp
+        currentDelay = info.delay
         infoState.set(pomodoroViewDataMapper.mapInfoState(info))
     }
 
@@ -436,12 +592,20 @@ class PomodoroViewModel @Inject constructor(
             settings = getPomodoroSettingsInteractor.execute(),
             countUpElapsedMs = countUp?.let { System.currentTimeMillis() - it.startedMs },
             countUpIsPause = countUp?.isPause ?: true,
+            delayMs = currentDelay?.let { (it.endedMs ?: System.currentTimeMillis()) - it.startedMs },
         )
     }
 
     companion object {
         private const val TIMER_UPDATE_MS = 250L
         private const val INFO_UPDATE_MS = 1000L
+        private const val DIALOG_CLOSE_MS = 300L
+        private const val BREATHING_PROMPT_PERIOD_MS = 60_000L
+        private const val DESK_MODE_OWNER = "POMODORO"
+        private const val BREATHING_DIALOG_TAG = "POMODORO_BREATHING_DIALOG_TAG"
+        private const val FOCUS_ACTIVITY_SELECTION_TAG = "POMODORO_FOCUS_ACTIVITY_SELECTION_TAG"
+        private const val SWITCH_ACTIVITY_SELECTION_TAG = "POMODORO_SWITCH_ACTIVITY_SELECTION_TAG"
+        private const val DELAY_REASON_SELECTION_TAG = "POMODORO_DELAY_REASON_SELECTION_TAG_"
         private const val BREAK_ACTIVITY_SELECTION_TAG = "POMODORO_BREAK_ACTIVITY_SELECTION_TAG"
         private const val PAUSE_ACTIVITY_SELECTION_TAG = "POMODORO_PAUSE_ACTIVITY_SELECTION_TAG"
     }

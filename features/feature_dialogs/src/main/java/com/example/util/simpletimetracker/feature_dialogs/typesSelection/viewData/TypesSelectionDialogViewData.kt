@@ -6,4 +6,5 @@ data class TypesSelectionDialogViewData(
     val isButtonsVisible: Boolean,
     // Empty - not visible.
     val showExcludedTypesButtonText: String = "",
+    val selectNoneButtonText: String = "",
 )

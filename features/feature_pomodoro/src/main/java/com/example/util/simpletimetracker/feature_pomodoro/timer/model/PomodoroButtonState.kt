@@ -4,7 +4,8 @@ import androidx.annotation.DrawableRes
 
 data class PomodoroButtonState(
     @DrawableRes val iconResId: Int,
-    val buttonsOrder: List<Button>,
+    // Those that are not here are not shown.
+    val buttons: Set<Button>,
     val additionalButtonsVisible: Boolean,
 ) {
 

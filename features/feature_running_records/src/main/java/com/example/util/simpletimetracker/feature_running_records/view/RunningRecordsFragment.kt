@@ -9,6 +9,7 @@ import com.example.util.simpletimetracker.core.base.BaseFragment
 import com.example.util.simpletimetracker.core.di.BaseViewModelFactory
 import com.example.util.simpletimetracker.feature_dialogs.api.OnTagSelectedListener
 import com.example.util.simpletimetracker.feature_dialogs.api.StandardDialogListener
+import com.example.util.simpletimetracker.feature_dialogs.api.TypesSelectionDialogListener
 import com.example.util.simpletimetracker.core.sharedViewModel.MainTabsViewModel
 import com.example.util.simpletimetracker.core.utils.InsetConfiguration
 import com.example.util.simpletimetracker.core.utils.doOnApplyWindowInsetsListener
@@ -16,6 +17,7 @@ import com.example.util.simpletimetracker.core.utils.getNavBarInsetsBottom
 import com.example.util.simpletimetracker.core.utils.updateRunningRecordPreview
 import com.example.util.simpletimetracker.core.viewData.RecordTypeSuggestionType
 import com.example.util.simpletimetracker.domain.record.interactor.UpdateRunningRecordsInteractor
+import com.example.util.simpletimetracker.domain.record.model.RecordBase
 import com.example.util.simpletimetracker.feature_base_adapter.BaseRecyclerAdapter
 import com.example.util.simpletimetracker.feature_base_adapter.ViewHolderType
 import com.example.util.simpletimetracker.feature_base_adapter.activityFilter.createActivityFilterAdapterDelegate
@@ -50,7 +52,8 @@ import com.example.util.simpletimetracker.feature_running_records.databinding.Ru
 class RunningRecordsFragment :
     BaseFragment<Binding>(),
     OnTagSelectedListener,
-    StandardDialogListener {
+    StandardDialogListener,
+    TypesSelectionDialogListener {
 
     override val inflater: (LayoutInflater, ViewGroup?, Boolean) -> Binding =
         Binding::inflate
@@ -103,6 +106,7 @@ class RunningRecordsFragment :
             ),
             createPomodoroButtonAdapterDelegate(
                 onClick = throttle(viewModel::onPomodoroButtonClick),
+                onDeskModeChanged = viewModel::onDeskModeChanged,
             ),
             createRunningRecordTypeSpecialAdapterDelegate(
                 onItemClick = throttle(viewModel::onSpecialRecordTypeClick),
@@ -186,6 +190,15 @@ class RunningRecordsFragment :
 
     override fun onPositiveClick(tag: String?, data: Any?) {
         viewModel.onPositiveClick(tag)
+    }
+
+    override fun onDataSelected(
+        tag: String,
+        dataIds: List<Long>,
+        tagValues: List<RecordBase.Tag>,
+        selectValueOnStartTagIds: List<Long>,
+    ) {
+        viewModel.onDataSelected(tag, dataIds)
     }
 
     private fun resetScreen() = with(binding) {

@@ -171,11 +171,12 @@ class RecordQuickActionsInteractor @Inject constructor(
                 typeId = oldRecord.id,
                 updateWidgets = false,
                 updateNotificationSwitch = false,
-                checkPomodoroStop = oldRecord.id != newTypeId,
+                checkPomodoroStop = false,
             )
         }
         old.firstOrNull()?.let { oldRecord ->
             addRunningRecordMediator.addAfterChange(
+                prevTypeId = oldRecord.id,
                 typeId = newTypeId,
                 timeStarted = oldRecord.timeStarted,
                 comment = oldRecord.comment,
