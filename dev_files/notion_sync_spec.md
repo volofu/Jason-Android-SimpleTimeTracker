@@ -32,30 +32,11 @@ Without the webhook the app still sees the request, but only on its next sync: w
 
 ## Part A: Notion (UduTech account)
 
-1. Create an internal integration "Simple Time Tracker" with read, update and insert content rights. Connect it
-   **only** to the To-do database (and to the two databases below).
-2. Create database **STT Activities**, filled by the app: `Name` (title), `STT id` (number), `Archived` (checkbox).
-3. Create database **STT Sessions**, filled by the app: `Name` (title), `Task` (relation to To-do),
-   `Activity` (relation), `Start` / `End` (date with time), `Minutes` (number), `Pomodoros` (number), `STT id` (text).
-4. Add to the To-do database:
+Exact steps, property names and the report to send back are in the separate file "Notion setup (Part A)"
+(`notion_setup_part_a.md`). In short: databases STT Activities and STT Sessions, a few new properties and two buttons in
+the To-do database, and an internal integration. All of it is tried in a test copy first.
 
-   | Property | Type | Written by |
-   |---|---|---|
-   | `STT Activity` | relation to STT Activities, limit 1 | user or app. Empty = by estimate |
-   | `Timer request` | select: Start, Stop | buttons, cleared by the app |
-   | `Timer status` | select: Running, Paused, Stopped, Needs estimate | app |
-   | `Sessions` | relation, other side of `Task` | app |
-   | `Time spent (mins.)` | rollup, sum of `Minutes` | Notion |
-   | `Pomodoros done` | rollup, sum of `Pomodoros` | Notion |
-   | `Start timer`, `Stop timer` | button | user |
-
-5. Buttons: *Edit property* `Timer request`, then *Send webhook* to the MacroDroid URL (Part C).
-   `Start timer` should be conditional if possible: with an empty `Estimate (Mins.)` and an empty `STT Activity`
-   it should only show that an estimate is needed. The app checks it again anyway.
-6. Do not change or rename existing properties. Try it in a copy of the database with a few tasks first.
-
-Send back to the app side: ids of the three databases and exact property names and types, including the property
-that marks a task as done. **The token is entered in the app settings by hand, not sent in a chat.**
+**The token is entered in the app settings by hand, not sent in a chat.**
 
 ## Part B: Android app
 
@@ -81,7 +62,7 @@ everything from Notion itself.
 
 ## Order of work
 
-1. Part A in a copy of the database.
+1. Part A in a test copy of the database.
 2. App: token, reading of tasks and activities, starting a task from the app, writing sessions.
 3. Start and stop from Notion, first by sync, then with the webhook.
 4. Creating a task from an activity.
