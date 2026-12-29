@@ -153,7 +153,7 @@ enum class SettingsBlock {
     PomodoroCountUp,
     PomodoroDeskModeOffActivity,
     PomodoroBreathing,
-    PomodoroNotion,
+    PomodoroTaskSync,
     PomodoroLongTaskActivity,
     PomodoroShortTaskActivity,
     PomodoroScheduleWeekdaysStart,

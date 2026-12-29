@@ -1,7 +1,7 @@
 package com.example.util.simpletimetracker.domain.task.interactor
 
 /**
- * Connection with the external task database.
+ * Connection with an external task app. Tasks work without it too.
  */
 interface TaskSyncInteractor {
 
@@ -10,7 +10,7 @@ interface TaskSyncInteractor {
     /**
      * Checks access and remembers it. Returns error text or null.
      */
-    suspend fun connect(token: String, databaseLink: String): String?
+    suspend fun connect(token: String, address: String): String?
 
     suspend fun disconnect()
 
@@ -29,10 +29,15 @@ interface TaskSyncInteractor {
      */
     fun requestSync()
 
+    /**
+     * Data of the app was cleared or replaced, next sync compares everything.
+     */
+    suspend fun onDataReplaced()
+
     data class State(
         val isConnected: Boolean,
-        val databaseName: String,
-        val databaseLink: String,
+        val serverName: String,
+        val address: String,
         // 0 - never.
         val lastSyncMs: Long,
         // Empty if last sync was successful.

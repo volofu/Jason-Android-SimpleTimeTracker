@@ -88,7 +88,7 @@ import com.example.util.simpletimetracker.data_local.task.TaskSessionDBO
         TaskSessionDBO::class,
         TaskLinkDBO::class,
     ],
-    version = 41,
+    version = 42,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {

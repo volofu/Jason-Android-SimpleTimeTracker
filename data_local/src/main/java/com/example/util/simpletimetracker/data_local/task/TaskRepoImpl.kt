@@ -18,8 +18,8 @@ class TaskRepoImpl @Inject constructor(
         return taskDao.get(id)?.let(mapper::map)
     }
 
-    override suspend fun getByPageId(pageId: String): Task? {
-        return taskDao.getByPageId(pageId)?.let(mapper::map)
+    override suspend fun getDirty(): List<Task> {
+        return taskDao.getDirty().map(mapper::map)
     }
 
     override suspend fun save(task: Task) {
@@ -34,8 +34,8 @@ class TaskRepoImpl @Inject constructor(
         return taskDao.getSessions().map(mapper::map)
     }
 
-    override suspend fun getSessionByRecord(recordId: Long): TaskSession? {
-        return taskDao.getSessionByRecord(recordId)?.let(mapper::map)
+    override suspend fun getDirtySessions(): List<TaskSession> {
+        return taskDao.getDirtySessions().map(mapper::map)
     }
 
     override suspend fun saveSession(session: TaskSession) {
@@ -44,6 +44,11 @@ class TaskRepoImpl @Inject constructor(
 
     override suspend fun removeSession(id: String) {
         taskDao.deleteSession(id)
+    }
+
+    override suspend fun markAllDirty() {
+        taskDao.markAllDirty()
+        taskDao.markAllSessionsDirty()
     }
 
     override suspend fun getLinks(): Map<Long, String> {

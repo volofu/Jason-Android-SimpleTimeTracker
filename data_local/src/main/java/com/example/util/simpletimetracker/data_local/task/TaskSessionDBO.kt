@@ -25,12 +25,9 @@ data class TaskSessionDBO(
     @ColumnInfo(name = "time_ended")
     val timeEnded: Long,
 
-    @ColumnInfo(name = "page_id")
-    val pageId: String?,
-
     @ColumnInfo(name = "is_dirty")
     val isDirty: Boolean,
 
-    @ColumnInfo(name = "is_create_attempted")
-    val isCreateAttempted: Boolean,
+    @ColumnInfo(name = "is_deleted")
+    val isDeleted: Boolean,
 )

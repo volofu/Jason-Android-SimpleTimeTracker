@@ -1,5 +1,6 @@
 package com.example.util.simpletimetracker.feature_pomodoro.tasks
 
+import android.graphics.Paint
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
@@ -9,7 +10,8 @@ import com.example.util.simpletimetracker.feature_pomodoro.databinding.TaskSelec
 import com.example.util.simpletimetracker.feature_views.extension.setOnClick
 
 class TaskSelectionAdapter(
-    private val onClick: (String) -> Unit,
+    private val onClick: (TaskSelectionState.Item) -> Unit,
+    private val onEditClick: (String) -> Unit,
 ) : ListAdapter<TaskSelectionState.Item, TaskSelectionAdapter.Holder>(DiffCallback) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
@@ -20,7 +22,13 @@ class TaskSelectionAdapter(
         val item = getItem(position)
         tvTaskItemTitle.text = item.title
         tvTaskItemDetails.text = item.details
-        root.setOnClick { onClick(item.taskId) }
+        tvTaskItemTitle.paintFlags = if (item.isDone) {
+            tvTaskItemTitle.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+        } else {
+            tvTaskItemTitle.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
+        }
+        root.setOnClick { onClick(item) }
+        btnTaskItemEdit.setOnClick { onEditClick(item.taskId) }
     }
 
     class Holder(val binding: TaskSelectionItemBinding) : RecyclerView.ViewHolder(binding.root)

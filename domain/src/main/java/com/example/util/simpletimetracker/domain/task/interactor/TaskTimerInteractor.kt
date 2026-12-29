@@ -11,14 +11,14 @@ import com.example.util.simpletimetracker.domain.prefs.interactor.PrefsInteracto
 import com.example.util.simpletimetracker.domain.record.interactor.RunningRecordInteractor
 import com.example.util.simpletimetracker.domain.recordType.interactor.RecordTypeInteractor
 import com.example.util.simpletimetracker.domain.task.model.Task
-import com.example.util.simpletimetracker.domain.task.model.TaskStatus
+import com.example.util.simpletimetracker.domain.task.model.TaskTimer
 import com.example.util.simpletimetracker.domain.task.repo.TaskRepo
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 /**
- * Starts and stops pomodoro on a task, from the app or from the external database.
+ * Starts and stops pomodoro on a task, from the app or from the external task app.
  */
 class TaskTimerInteractor @Inject constructor(
     private val taskRepo: TaskRepo,
@@ -45,26 +45,28 @@ class TaskTimerInteractor @Inject constructor(
         val taskId = runningRecordInteractor.getAll()
             .sortedByDescending { it.timeStarted }
             .firstNotNullOfOrNull { links[it.id] }
-        return taskId?.let { taskRepo.get(it) }
+        return taskId?.let { taskRepo.get(it) }?.takeIf { !it.isDeleted }
     }
 
-    /**
-     * Status is null if the task was never started.
-     */
-    suspend fun getStatuses(tasks: List<Task>): Map<Task, TaskStatus?> {
-        val currentId = getCurrent()?.id
-        val waitingId = getWaitingId()
-        val types = recordTypeInteractor.getAll()
-        return tasks.associateWith { task ->
-            val pushed = task.pushedStatus
-            when {
-                task.id == currentId -> TaskStatus.RUNNING
-                task.id == waitingId -> TaskStatus.PAUSED
-                pushed == TaskStatus.RUNNING || pushed == TaskStatus.PAUSED -> TaskStatus.STOPPED
-                pushed == TaskStatus.NEEDS_ESTIMATE && taskTypeInteractor.getType(task, types) != null -> null
-                else -> pushed
-            }
+    suspend fun getTimer(): TaskTimer {
+        val running = runningRecordInteractor.getAll().sortedByDescending { it.timeStarted }
+        val current = getCurrent()
+        val currentRecord = current?.let {
+            val links = taskRepo.getLinks()
+            running.firstOrNull { record -> links[record.id] == it.id }
         }
+        val waitingId = if (current == null) getWaitingId()?.takeIf { taskRepo.get(it)?.isDeleted == false } else null
+        val record = currentRecord ?: running.firstOrNull()
+        return TaskTimer(
+            state = when {
+                waitingId != null -> TaskTimer.State.PAUSED
+                record != null -> TaskTimer.State.RUNNING
+                else -> TaskTimer.State.STOPPED
+            },
+            taskId = current?.id ?: waitingId,
+            typeId = record?.id,
+            timeStarted = record?.timeStarted,
+        )
     }
 
     // Task that will be continued after a pause or a break.
@@ -82,7 +84,7 @@ class TaskTimerInteractor @Inject constructor(
     }
 
     suspend fun start(taskId: String): StartResult {
-        val task = taskRepo.get(taskId) ?: return StartResult.NotFound
+        val task = taskRepo.get(taskId)?.takeIf { !it.isDeleted } ?: return StartResult.NotFound
         val typeId = taskTypeInteractor.getType(task)?.id ?: return StartResult.NeedsActivity
         val state = getPomodoroStateInteractor.execute()
 
@@ -116,14 +118,14 @@ class TaskTimerInteractor @Inject constructor(
     }
 
     /**
-     * Does nothing if some other task is running.
+     * Does nothing and returns false if some other task is running.
      */
-    suspend fun stop(taskId: String) {
-        val task = taskRepo.get(taskId) ?: return
-        val status = getStatuses(listOf(task))[task]
-        if (status != TaskStatus.RUNNING && status != TaskStatus.PAUSED) return
+    suspend fun stop(taskId: String): Boolean {
+        val task = taskRepo.get(taskId) ?: return false
+        if (getTimer().taskId != task.id) return false
         // In desk mode it is a delay from now on.
         deskModeInteractor.restart()
+        return true
     }
 
     /**
@@ -131,7 +133,9 @@ class TaskTimerInteractor @Inject constructor(
      */
     suspend fun setType(taskId: String, typeId: Long) {
         val task = taskRepo.get(taskId) ?: return
-        taskRepo.save(task.copy(typeId = typeId, isDirty = true))
+        taskRepo.save(
+            task.copy(typeId = typeId, lastEditedMs = currentTimestampProvider.get(), isDirty = true),
+        )
         taskSyncInteractor.requestSync()
     }
 
@@ -142,13 +146,11 @@ class TaskTimerInteractor @Inject constructor(
         val typeId = runningRecordInteractor.getAll().maxByOrNull { it.timeStarted }?.id ?: return
         val task = Task(
             id = UUID.randomUUID().toString(),
-            pageId = null,
             title = title,
             estimateMinutes = null,
             typeId = typeId,
             isDone = false,
             lastEditedMs = currentTimestampProvider.get(),
-            pushedStatus = null,
             isDirty = true,
         )
         taskRepo.save(task)

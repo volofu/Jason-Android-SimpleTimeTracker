@@ -383,8 +383,8 @@ class PomodoroViewModel @Inject constructor(
                 val title = taskRepo.get(taskId)?.title.orEmpty()
                 showActivitySelection(
                     tag = TASK_ACTIVITY_SELECTION_TAG + taskId,
-                    title = resourceRepo.getString(R.string.notion_task_activity_title, title),
-                    subtitle = resourceRepo.getString(R.string.notion_task_activity_subtitle),
+                    title = resourceRepo.getString(R.string.task_activity_title, title),
+                    subtitle = resourceRepo.getString(R.string.task_activity_subtitle),
                 )
             }
             is TaskTimerInteractor.StartResult.NeedsDelayReason ->
@@ -599,7 +599,7 @@ class PomodoroViewModel @Inject constructor(
         tasksJob?.cancel()
     }
 
-    // Tasks can be started from Notion, while this screen is opened it should happen soon.
+    // Tasks can be started from the task app, while this screen is opened it should happen soon.
     private fun startTasksUpdate() {
         tasksJob?.cancel()
         tasksJob = viewModelScope.launch {
@@ -672,7 +672,7 @@ class PomodoroViewModel @Inject constructor(
     companion object {
         private const val TIMER_UPDATE_MS = 250L
         private const val INFO_UPDATE_MS = 1000L
-        private const val TASKS_UPDATE_MS = 15_000L
+        private const val TASKS_UPDATE_MS = 5_000L
         private const val DIALOG_CLOSE_MS = 300L
         private const val BREATHING_PROMPT_PERIOD_MS = 60_000L
         private const val DESK_MODE_OWNER = "POMODORO"

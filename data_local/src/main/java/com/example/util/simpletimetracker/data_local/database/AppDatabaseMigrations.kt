@@ -49,6 +49,7 @@ class AppDatabaseMigrations {
                 migration_38_39,
                 migration_39_40,
                 migration_40_41,
+                migration_41_42,
             )
 
         private val migration_1_2 = object : Migration(1, 2) {
@@ -527,6 +528,29 @@ class AppDatabaseMigrations {
                 database.execSQL(
                     "CREATE TABLE IF NOT EXISTS `taskLinks` (`type_id` INTEGER NOT NULL, `task_id` TEXT NOT NULL, PRIMARY KEY(`type_id`))",
                 )
+            }
+        }
+
+        // Fields of the Notion version were replaced, tasks have the same id everywhere now.
+        private val migration_41_42 = object : Migration(41, 42) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `tasks_new` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `estimate_minutes` REAL, `type_id` INTEGER NOT NULL, `is_done` INTEGER NOT NULL, `last_edited` INTEGER NOT NULL, `is_dirty` INTEGER NOT NULL, `is_deleted` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+                )
+                database.execSQL(
+                    "INSERT INTO tasks_new (id, title, estimate_minutes, type_id, is_done, last_edited, is_dirty, is_deleted) SELECT id, title, estimate_minutes, type_id, is_done, last_edited, 1, 0 FROM tasks",
+                )
+                database.execSQL("DROP TABLE tasks")
+                database.execSQL("ALTER TABLE tasks_new RENAME TO tasks")
+
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `taskSessions_new` (`id` TEXT NOT NULL, `task_id` TEXT NOT NULL, `record_id` INTEGER NOT NULL, `type_id` INTEGER NOT NULL, `time_started` INTEGER NOT NULL, `time_ended` INTEGER NOT NULL, `is_dirty` INTEGER NOT NULL, `is_deleted` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+                )
+                database.execSQL(
+                    "INSERT INTO taskSessions_new (id, task_id, record_id, type_id, time_started, time_ended, is_dirty, is_deleted) SELECT id, task_id, record_id, type_id, time_started, time_ended, 1, 0 FROM taskSessions",
+                )
+                database.execSQL("DROP TABLE taskSessions")
+                database.execSQL("ALTER TABLE taskSessions_new RENAME TO taskSessions")
             }
         }
     }

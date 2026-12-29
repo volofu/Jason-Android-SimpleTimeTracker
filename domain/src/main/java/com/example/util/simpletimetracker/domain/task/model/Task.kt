@@ -1,13 +1,11 @@
 package com.example.util.simpletimetracker.domain.task.model
 
 /**
- * A to-do item from an external task database. Has an activity, activity does not need a task.
+ * A to-do item. Has an activity, activity does not need a task.
+ * Can be shared with an external task app, id is the same there.
  */
 data class Task(
-    // Local id, task can exist before it is created in the external database.
     val id: String,
-    // Null - not created there yet.
-    val pageId: String?,
     val title: String,
     // Null - no estimate.
     val estimateMinutes: Double?,
@@ -15,10 +13,8 @@ data class Task(
     val typeId: Long,
     val isDone: Boolean,
     val lastEditedMs: Long,
-    // What was last written to the external database.
-    val pushedStatus: TaskStatus?,
-    // Has local changes to send.
+    // Has changes that the task app does not know about.
     val isDirty: Boolean,
-    // It was tried to create the page, but the result is unknown.
-    val isCreateAttempted: Boolean = false,
+    // Is removed completely after the task app knows about it.
+    val isDeleted: Boolean = false,
 )

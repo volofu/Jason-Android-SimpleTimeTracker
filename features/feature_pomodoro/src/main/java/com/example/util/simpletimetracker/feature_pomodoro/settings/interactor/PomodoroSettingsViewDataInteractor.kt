@@ -177,30 +177,30 @@ class PomodoroSettingsViewDataInteractor @Inject constructor(
 
     private suspend fun loadTasksViewData(): List<ViewHolderType> {
         val isConnected = taskSyncInteractor.getState().isConnected
-        val types = if (isConnected) recordTypeInteractor.getAll() else emptyList()
+        val types = recordTypeInteractor.getAll()
         val none = resourceRepo.getString(R.string.desk_mode_off_activity_none)
 
-        return listOfNotNull(
+        return listOf(
             mapTasksRow(
-                block = SettingsBlock.PomodoroNotion,
-                title = resourceRepo.getString(R.string.notion_title),
-                subtitle = resourceRepo.getString(R.string.notion_settings_hint),
+                block = SettingsBlock.PomodoroTaskSync,
+                title = resourceRepo.getString(R.string.task_settings_title),
+                subtitle = resourceRepo.getString(R.string.task_settings_hint),
                 value = resourceRepo.getString(
-                    if (isConnected) R.string.notion_settings_connected else R.string.notion_settings_not_connected,
+                    if (isConnected) R.string.task_settings_connected else R.string.task_settings_not_connected,
                 ),
             ),
             mapTasksRow(
                 block = SettingsBlock.PomodoroLongTaskActivity,
-                title = resourceRepo.getString(R.string.notion_settings_long_type),
+                title = resourceRepo.getString(R.string.task_settings_long_type),
                 subtitle = "",
                 value = taskTypeInteractor.getLongTaskType(types)?.name ?: none,
-            ).takeIf { isConnected },
+            ),
             mapTasksRow(
                 block = SettingsBlock.PomodoroShortTaskActivity,
-                title = resourceRepo.getString(R.string.notion_settings_short_type),
+                title = resourceRepo.getString(R.string.task_settings_short_type),
                 subtitle = "",
                 value = taskTypeInteractor.getShortTaskType(types)?.name ?: none,
-            ).takeIf { isConnected },
+            ),
         )
     }
 

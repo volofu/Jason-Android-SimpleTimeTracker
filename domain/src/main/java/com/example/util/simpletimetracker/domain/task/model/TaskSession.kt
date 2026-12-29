@@ -10,9 +10,8 @@ data class TaskSession(
     val typeId: Long,
     val timeStarted: Long,
     val timeEnded: Long,
-    // Null - not created in the external database yet.
-    val pageId: String?,
+    // Has changes that the task app does not know about.
     val isDirty: Boolean,
-    // It was tried to create the page, but the result is unknown.
-    val isCreateAttempted: Boolean = false,
+    // Is removed completely after the task app knows about it.
+    val isDeleted: Boolean = false,
 )

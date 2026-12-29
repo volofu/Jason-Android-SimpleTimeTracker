@@ -24,7 +24,7 @@ class TaskSelectionDialogFragment : BaseBottomSheetFragment<Binding>() {
 
     private val viewModel: TaskSelectionViewModel by viewModels()
 
-    private val adapter by lazy { TaskSelectionAdapter(::onTaskClicked) }
+    private val adapter by lazy { TaskSelectionAdapter(onClick = ::onTaskClicked, onEditClick = ::openEdit) }
 
     override fun initDialog() {
         setSkipCollapsed()
@@ -32,13 +32,24 @@ class TaskSelectionDialogFragment : BaseBottomSheetFragment<Binding>() {
         blockContentScroll(binding.rvTaskSelection)
     }
 
-    override fun initUi() = with(binding) {
+    override fun initUi(): Unit = with(binding) {
         rvTaskSelection.adapter = adapter
+        childFragmentManager.setFragmentResultListener(
+            TaskEditDialogFragment.CHANGED_KEY,
+            viewLifecycleOwner,
+        ) { _, _ -> viewModel.onChanged() }
     }
 
     override fun initUx(): Unit = with(binding) {
         etTaskSelectionSearch.doAfterTextChanged { viewModel.onSearchChanged(it.toString()) }
         btnTaskSelectionCreate.setOnClick(viewModel::onCreateClicked)
+        btnTaskSelectionDone.setOnClick(viewModel::onDoneClicked)
+        btnTaskSelectionNew.setOnClick {
+            TaskEditDialogFragment.show(
+                fragmentManager = childFragmentManager,
+                title = etTaskSelectionSearch.text?.toString().orEmpty(),
+            )
+        }
     }
 
     override fun initViewModel() {
@@ -50,12 +61,21 @@ class TaskSelectionDialogFragment : BaseBottomSheetFragment<Binding>() {
         adapter.submitList(state.items)
         tvTaskSelectionEmpty.visible = state.items.isEmpty()
         btnTaskSelectionCreate.text = state.createButton
+        btnTaskSelectionDone.text = state.doneButton
         btnTaskSelectionCreate.visible = state.createButton.isNotEmpty()
     }
 
-    private fun onTaskClicked(taskId: String) {
-        setFragmentResult(RESULT_KEY, bundleOf(RESULT_TASK_ID to taskId))
+    private fun onTaskClicked(item: TaskSelectionState.Item) {
+        if (item.isDone) {
+            openEdit(item.taskId)
+            return
+        }
+        setFragmentResult(RESULT_KEY, bundleOf(RESULT_TASK_ID to item.taskId))
         dismissAllowingStateLoss()
+    }
+
+    private fun openEdit(taskId: String) {
+        TaskEditDialogFragment.show(fragmentManager = childFragmentManager, taskId = taskId)
     }
 
     companion object {

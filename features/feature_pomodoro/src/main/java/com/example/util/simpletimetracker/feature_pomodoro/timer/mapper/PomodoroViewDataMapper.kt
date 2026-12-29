@@ -173,9 +173,8 @@ class PomodoroViewDataMapper @Inject constructor(
         }.orEmpty()
 
         val task = when {
-            info.taskTitle != null -> resourceRepo.getString(R.string.notion_task_current, info.taskTitle)
-            info.isTasksAvailable -> resourceRepo.getString(R.string.notion_task_choose)
-            else -> ""
+            info.taskTitle != null -> resourceRepo.getString(R.string.task_current, info.taskTitle)
+            else -> resourceRepo.getString(R.string.task_choose)
         }
 
         return PomodoroInfoState(

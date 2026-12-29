@@ -24,22 +24,28 @@ class TaskTimeInteractor @Inject constructor(
             taskRepo.removeLink(typeId)
         } else {
             taskRepo.saveLink(typeId, taskId)
-            taskSyncInteractor.requestSync()
         }
+        taskSyncInteractor.requestSync()
     }
 
     suspend fun onTypeChanged(prevTypeId: Long, typeId: Long) {
         if (prevTypeId == typeId) return
-        val taskId = getTaskId(prevTypeId) ?: return
-        taskRepo.removeLink(prevTypeId)
-        taskRepo.saveLink(typeId, taskId)
+        getTaskId(prevTypeId)?.let { taskId ->
+            taskRepo.removeLink(prevTypeId)
+            taskRepo.saveLink(typeId, taskId)
+        }
+        taskSyncInteractor.requestSync()
     }
 
     /**
      * [recordId] is null if record was not saved, because it was too short.
      */
     suspend fun onStopped(runningRecord: RunningRecord, recordId: Long?, timeEnded: Long) {
-        val taskId = getTaskId(runningRecord.id) ?: return
+        val taskId = getTaskId(runningRecord.id)
+        if (taskId == null) {
+            taskSyncInteractor.requestSync()
+            return
+        }
         taskRepo.removeLink(runningRecord.id)
         if (recordId != null) {
             TaskSession(
@@ -49,7 +55,6 @@ class TaskTimeInteractor @Inject constructor(
                 typeId = runningRecord.id,
                 timeStarted = runningRecord.timeStarted,
                 timeEnded = timeEnded,
-                pageId = null,
                 isDirty = true,
             ).let { taskRepo.saveSession(it) }
         }

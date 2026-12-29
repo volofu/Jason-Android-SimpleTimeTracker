@@ -20,7 +20,7 @@ import com.example.util.simpletimetracker.domain.task.interactor.TaskTimerIntera
 import com.example.util.simpletimetracker.domain.task.interactor.TaskTypeInteractor
 import com.example.util.simpletimetracker.domain.task.model.Task
 import com.example.util.simpletimetracker.domain.task.model.TaskSession
-import com.example.util.simpletimetracker.domain.task.model.TaskStatus
+import com.example.util.simpletimetracker.domain.task.model.TaskTimer
 import com.example.util.simpletimetracker.domain.task.repo.TaskRepo
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -174,35 +174,29 @@ class TaskTimerInteractorTest {
     }
 
     @Test
-    fun statuses(): Unit = runBlocking {
-        val current = task("current", 60.0)
-        val waiting = task("waiting", 60.0).copy(pushedStatus = TaskStatus.RUNNING)
-        val finished = task("finished", 60.0).copy(pushedStatus = TaskStatus.RUNNING)
-        val estimated = task("estimated", 60.0).copy(pushedStatus = TaskStatus.NEEDS_ESTIMATE)
-        val notEstimated = task("notEstimated", null).copy(pushedStatus = TaskStatus.NEEDS_ESTIMATE)
-        val untouched = task("untouched", 60.0)
-        val all = listOf(current, waiting, finished, estimated, notEstimated, untouched)
-        all.forEach { tasks[it.id] = it }
-        resumeTarget = PomodoroResumeTargetInteractor.Target(1, "", emptyList(), "waiting")
+    fun timer(): Unit = runBlocking {
+        listOf("current", "waiting").forEach { tasks[it] = task(it, 60.0) }
+        assertEquals(TaskTimer(TaskTimer.State.STOPPED, null, null, null), subject.getTimer())
 
+        resumeTarget = PomodoroResumeTargetInteractor.Target(1, "", emptyList(), "waiting")
         state = GetPomodoroStateInteractor.State.Running
         run(1, "current")
-        var result = subject.getStatuses(all)
-        assertEquals(TaskStatus.RUNNING, result[current])
         // Something else is already in progress.
-        assertEquals(TaskStatus.STOPPED, result[waiting])
-        assertEquals(TaskStatus.STOPPED, result[finished])
-        assertNull(result[estimated])
-        assertEquals(TaskStatus.NEEDS_ESTIMATE, result[notEstimated])
-        assertNull(result[untouched])
+        assertEquals(TaskTimer(TaskTimer.State.RUNNING, "current", 1, 1000), subject.getTimer())
 
         // Break.
         running.clear()
         run(3, null)
-        assertEquals(TaskStatus.PAUSED, subject.getStatuses(all)[waiting])
+        assertEquals(TaskTimer(TaskTimer.State.PAUSED, "waiting", 3, 1000), subject.getTimer())
 
         state = GetPomodoroStateInteractor.State.Stopped
-        assertEquals(TaskStatus.STOPPED, subject.getStatuses(all)[waiting])
+        assertEquals(TaskTimer(TaskTimer.State.RUNNING, null, 3, 1000), subject.getTimer())
+
+        // Waiting one was deleted.
+        state = GetPomodoroStateInteractor.State.Paused
+        tasks["waiting"] = tasks.getValue("waiting").copy(isDeleted = true)
+        assertEquals(TaskTimer(TaskTimer.State.RUNNING, null, 3, 1000), subject.getTimer())
+        assertEquals(StartResult.NotFound, subject.start("waiting"))
     }
 
     @Test
@@ -264,13 +258,11 @@ class TaskTimerInteractorTest {
 
     private fun task(id: String, estimate: Double?, typeId: Long = 0) = Task(
         id = id,
-        pageId = id,
         title = id,
         estimateMinutes = estimate,
         typeId = typeId,
         isDone = false,
         lastEditedMs = 0,
-        pushedStatus = null,
         isDirty = false,
     )
 

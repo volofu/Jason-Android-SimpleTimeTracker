@@ -42,7 +42,7 @@ class PomodoroSettingsViewModel @Inject constructor(
 ) : BaseViewModel() {
 
     val content: LiveData<List<ViewHolderType>> by lazySuspend { loadContent() }
-    val openNotion: SingleLiveEvent<Unit> = SingleLiveEvent()
+    val openTaskSync: SingleLiveEvent<Unit> = SingleLiveEvent()
 
     fun onVisible() = viewModelScope.launch {
         updateContent()
@@ -79,12 +79,12 @@ class PomodoroSettingsViewModel @Inject constructor(
                 onCountUpClicked()
             SettingsBlock.PomodoroDeskModeOffActivity ->
                 onDeskModeOffActivityClicked()
-            SettingsBlock.PomodoroNotion ->
-                openNotion.set(Unit)
+            SettingsBlock.PomodoroTaskSync ->
+                openTaskSync.set(Unit)
             SettingsBlock.PomodoroLongTaskActivity ->
-                onTaskActivityClicked(LONG_TASK_SELECTION_TAG, R.string.notion_settings_long_type)
+                onTaskActivityClicked(LONG_TASK_SELECTION_TAG, R.string.task_settings_long_type)
             SettingsBlock.PomodoroShortTaskActivity ->
-                onTaskActivityClicked(SHORT_TASK_SELECTION_TAG, R.string.notion_settings_short_type)
+                onTaskActivityClicked(SHORT_TASK_SELECTION_TAG, R.string.task_settings_short_type)
             SettingsBlock.PomodoroBreathing ->
                 onBreathingClicked()
             else -> {

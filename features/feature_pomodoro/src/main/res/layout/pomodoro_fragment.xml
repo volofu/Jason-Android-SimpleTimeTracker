@@ -168,7 +168,7 @@
                     android:textColor="?colorSecondary"
                     android:textSize="15sp"
                     android:visibility="gone"
-                    tools:text="@string/notion_task_choose"
+                    tools:text="@string/task_choose"
                     tools:visibility="visible" />
 
                 <androidx.appcompat.widget.AppCompatTextView

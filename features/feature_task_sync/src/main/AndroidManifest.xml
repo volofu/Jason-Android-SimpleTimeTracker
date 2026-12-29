@@ -1,0 +1,19 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Used only after an access token is entered in the settings. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application>
+
+        <!-- For automation apps, only asks to check for changes. -->
+        <receiver
+            android:name=".sync.TaskSyncReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.razeeman.util.simpletimetracker.ACTION_SYNC_TASKS" />
+            </intent-filter>
+        </receiver>
+
+    </application>
+
+</manifest>

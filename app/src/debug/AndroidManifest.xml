@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- To test with a task app on the same network, which has no https. App itself only allows it for local addresses. -->
+    <application android:networkSecurityConfig="@xml/network_security_config" />
+
+</manifest>

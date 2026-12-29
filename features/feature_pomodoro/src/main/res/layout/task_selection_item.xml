@@ -6,27 +6,46 @@
     android:background="?selectableItemBackground"
     android:gravity="center_vertical"
     android:minHeight="56dp"
-    android:orientation="vertical"
-    android:paddingHorizontal="16dp"
-    android:paddingVertical="8dp">
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingEnd="4dp">
 
-    <TextView
-        android:id="@+id/tvTaskItemTitle"
-        android:layout_width="match_parent"
+    <LinearLayout
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:maxLines="3"
-        android:textColor="?appTextPrimaryColor"
-        android:textSize="16sp"
-        tools:text="Prepare the quarterly report" />
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingVertical="8dp">
 
-    <TextView
-        android:id="@+id/tvTaskItemDetails"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:alpha="0.7"
-        android:textColor="?appTextPrimaryColor"
-        android:textSize="14sp"
-        tools:text="1h, Deep work" />
+        <TextView
+            android:id="@+id/tvTaskItemTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="3"
+            android:textColor="?appTextPrimaryColor"
+            android:textSize="16sp"
+            tools:text="Prepare the quarterly report" />
+
+        <TextView
+            android:id="@+id/tvTaskItemDetails"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:alpha="0.7"
+            android:textColor="?appTextPrimaryColor"
+            android:textSize="14sp"
+            tools:text="1h, Deep work" />
+
+    </LinearLayout>
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/btnTaskItemEdit"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?selectableItemBackgroundBorderless"
+        android:contentDescription="@string/task_edit_title"
+        android:padding="12dp"
+        android:src="@drawable/ic_edit_24px"
+        android:tint="?appTextPrimaryColor" />
 
 </LinearLayout>

@@ -128,7 +128,7 @@ dependencies {
     implementation(project(":feature_records_filter:api"))
     implementation(project(":feature_goals"))
     implementation(project(":feature_pomodoro"))
-    implementation(project(":feature_notion"))
+    implementation(project(":feature_task_sync"))
     implementation(project(":feature_complex_rules"))
     implementation(project(":feature_suggestions"))
     implementation(project(":feature_shortcuts"))

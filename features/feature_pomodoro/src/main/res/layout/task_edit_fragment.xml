@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?appDialogBackground"
+    android:theme="?appCurrentTheme">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="24dp">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:src="@drawable/dialog_arrow"
+            android:tint="?appContrastColor" />
+
+        <TextView
+            android:id="@+id/tvTaskEditHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="?appTextPrimaryColor"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            tools:text="@string/task_edit_title" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/ChangeItemInputField"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:hint="@string/task_edit_name">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etTaskEditTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textCapSentences|textMultiLine"
+                android:maxLength="500"
+                android:maxLines="4" />
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/ChangeItemInputField"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:hint="@string/task_edit_estimate">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etTaskEditEstimate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="number"
+                android:maxLength="5"
+                android:maxLines="1" />
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <LinearLayout
+            android:id="@+id/btnTaskEditActivity"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="?selectableItemBackground"
+            android:minHeight="48dp"
+            android:orientation="vertical"
+            android:paddingVertical="4dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:alpha="0.7"
+                android:text="@string/task_edit_activity"
+                android:textColor="?appTextPrimaryColor"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/tvTaskEditActivity"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawablePadding="8dp"
+                android:textColor="?appTextPrimaryColor"
+                android:textSize="16sp"
+                app:drawableEndCompat="@drawable/ic_edit_24px"
+                app:drawableTint="?appTextPrimaryColor"
+                tools:text="@string/task_edit_activity_auto" />
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/btnTaskEditActivityReset"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?selectableItemBackground"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:text="@string/task_edit_activity_reset"
+            android:textColor="?colorSecondary"
+            android:textSize="16sp"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+        <CheckBox
+            android:id="@+id/cbTaskEditDone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/task_edit_done"
+            android:textColor="?appTextPrimaryColor"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/tvTaskEditSessionsTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="?appTextPrimaryColor"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            tools:text="@string/task_edit_sessions" />
+
+        <TextView
+            android:id="@+id/tvTaskEditSessions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:lineSpacingExtra="4dp"
+            android:textColor="?appTextPrimaryColor"
+            android:textSize="14sp"
+            tools:text="Dec 26 14:59, 25m, Deep work" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnTaskEditSave"
+            style="@style/AppButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:minHeight="48dp"
+            android:text="@string/task_edit_save"
+            app:backgroundTint="?appActiveColor" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnTaskEditDelete"
+            style="@style/AppButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="0dp"
+            android:minHeight="48dp"
+            android:text="@string/task_edit_delete"
+            app:backgroundTint="?appInactiveColor" />
+
+    </LinearLayout>
+
+</androidx.core.widget.NestedScrollView>

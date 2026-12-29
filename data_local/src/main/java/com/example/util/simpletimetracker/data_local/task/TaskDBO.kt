@@ -10,9 +10,6 @@ data class TaskDBO(
     @ColumnInfo(name = "id")
     val id: String,
 
-    @ColumnInfo(name = "page_id")
-    val pageId: String?,
-
     @ColumnInfo(name = "title")
     val title: String,
 
@@ -28,12 +25,9 @@ data class TaskDBO(
     @ColumnInfo(name = "last_edited")
     val lastEditedMs: Long,
 
-    @ColumnInfo(name = "pushed_status")
-    val pushedStatus: Long?,
-
     @ColumnInfo(name = "is_dirty")
     val isDirty: Boolean,
 
-    @ColumnInfo(name = "is_create_attempted")
-    val isCreateAttempted: Boolean,
+    @ColumnInfo(name = "is_deleted")
+    val isDeleted: Boolean,
 )

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test task app</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.4 system-ui, sans-serif; max-width: 900px; margin: 0 auto; padding: 16px; }
+  form, .task > div { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .task { border-top: 1px solid #8886; padding: 12px 0; }
+  .task.running { border-left: 4px solid #2a7de1; padding-left: 12px; }
+  .title { flex: 1 1 240px; }
+  .done .title { text-decoration: line-through; }
+  input, select, button { font: inherit; padding: 6px 8px; }
+  input[type=number] { width: 90px; }
+  small { opacity: .75; display: block; margin-top: 6px; }
+</style>
+</head>
+<body>
+<h1>Test task app</h1>
+<p id="timer" role="status"></p>
+<form id="add">
+  <input class="title" name="title" placeholder="New task" aria-label="New task" required>
+  <input type="number" name="estimate" min="1" placeholder="Minutes" aria-label="Estimate in minutes">
+  <button>Add</button>
+</form>
+<div id="tasks"></div>
+<script>
+let token = sessionStorage.token || "dev-token";
+let shown = "";
+
+async function call(path, body) {
+  const response = await fetch(path, {
+    method: body ? "POST" : "GET",
+    headers: { Authorization: "Bearer " + token },
+    body: body && JSON.stringify(body),
+  });
+  if (response.status === 401) {
+    const entered = prompt("Token of this server");
+    if (!entered) throw new Error("No token");
+    sessionStorage.token = token = entered;
+    return call(path, body);
+  }
+  const data = await response.json();
+  if (!response.ok) alert(data.error);
+  return data;
+}
+
+function make(tag, props, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+
+async function edit(body) {
+  await call("/ui/task", body);
+  shown = "";
+  await update();
+}
+
+function drawTask(task, state) {
+  const names = Object.fromEntries(state.activities.map(it => [it.id, it.name]));
+  const isCurrent = state.timer && state.timer.taskId === task.id;
+  const sessions = Object.values(state.sessions).filter(it => it.taskId === task.id)
+    .sort((a, b) => a.startedAt < b.startedAt ? 1 : -1);
+  const sum = key => sessions.reduce((total, it) => total + it[key], 0);
+  const command = state.commands.filter(it => it.taskId === task.id).pop();
+
+  const title = make("input", { className: "title", value: task.title, ariaLabel: "Title",
+    onchange: e => edit({ id: task.id, title: e.target.value }) });
+  const estimate = make("input", { type: "number", min: 1, value: task.estimateMinutes ?? "", ariaLabel: "Estimate in minutes",
+    onchange: e => edit({ id: task.id, estimateMinutes: e.target.value ? Number(e.target.value) : null }) });
+  const activity = make("select", { ariaLabel: "Activity",
+    onchange: e => edit({ id: task.id, activityId: e.target.value ? Number(e.target.value) : null }) },
+    make("option", { value: "", textContent: "By estimate" }),
+    ...state.activities.filter(it => !it.archived || it.id === task.activityId)
+      .map(it => make("option", { value: it.id, textContent: it.name, selected: it.id === task.activityId })));
+  const send = type => make("button", { textContent: type === "start" ? "Start" : "Stop",
+    onclick: () => call("/ui/command", { type, taskId: task.id }).then(update) });
+  const done = make("label", {}, make("input", { type: "checkbox", checked: task.done,
+    onchange: e => edit({ id: task.id, done: e.target.checked }) }), " Done");
+  const remove = make("button", { textContent: "Delete",
+    onclick: () => confirm("Delete this task?") && edit({ id: task.id, deleted: true }) });
+
+  const details = [
+    isCurrent ? state.timer.state : null,
+    command ? command.type + ": " + (command.result || "waiting for the phone") : null,
+    sum("minutes").toFixed(1) + " min, " + sum("pomodoros") + " pomodoros, " + sessions.length + " sessions",
+    ...sessions.slice(0, 5).map(it => new Date(it.startedAt).toLocaleString() + " " + it.minutes + " min " + (names[it.activityId] || "")),
+  ].filter(Boolean).join(" · ");
+  return make("section", { className: "task" + (isCurrent ? " running" : "") + (task.done ? " done" : "") },
+    make("div", {}, title, estimate, activity, send("start"), send("stop"), done, remove),
+    make("small", { textContent: details }));
+}
+
+async function update() {
+  const state = await call("/ui/state");
+  const { lastSync, ...rest } = state;
+  const timer = state.timer || { state: "stopped" };
+  const activity = state.activities.find(it => it.id === timer.activityId);
+  document.getElementById("timer").textContent = lastSync
+    ? "Phone: " + [timer.state, activity && activity.name].filter(Boolean).join(", ") + ". Last sync " + new Date(lastSync).toLocaleTimeString()
+    : "The phone is not connected yet";
+  const text = JSON.stringify(rest);
+  // Do not take away the field that is being edited.
+  if (text === shown || document.querySelector("#tasks :focus:is(input, select)")) return;
+  shown = text;
+  const tasks = Object.values(state.tasks).filter(it => !it.deleted)
+    .sort((a, b) => a.done - b.done || (a.editedAt < b.editedAt ? 1 : -1));
+  document.getElementById("tasks").replaceChildren(...tasks.map(it => drawTask(it, state)));
+}
+
+document.getElementById("add").onsubmit = async e => {
+  e.preventDefault();
+  const form = e.target;
+  await edit({ title: form.elements.title.value, estimateMinutes: form.estimate.value ? Number(form.estimate.value) : null });
+  form.reset();
+};
+update();
+setInterval(update, 2000);
+</script>
+</body>
+</html>
